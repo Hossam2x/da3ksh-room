@@ -423,3 +423,16 @@ select.input{
 }
 .pay-edit .pe-row .btn{flex:1}
 .pay-new{border-style:dashed;border-color:rgba(255,45,153,.35);background:rgba(255,45,155,.04)}
+
+/* العربون */
+.dep-preview{margin-top:10px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.6}
+.dep-preview b{color:#ffd166}
+.dep-box{margin:4px 0;padding:14px;border-radius:16px;background:rgba(255,45,155,.07);border:1px solid rgba(255,45,155,.28);text-align:right}
+.dep-amt{font-size:15px;font-weight:600;margin-bottom:6px}
+.dep-amt b{color:#ffd166;font-size:19px}
+.dep-line{font-size:12.5px;margin-top:8px;padding:7px 10px;border-radius:10px;line-height:1.6}
+.dep-line.ok{background:rgba(52,211,153,.12);color:#6ee7b7}
+.dep-line.wait{background:rgba(251,191,36,.12);color:#fcd34d}
+.dep-line.bad{background:rgba(251,113,133,.12);color:#fda4af}
+.pay-edit[data-room-card] .pe-row{flex-wrap:wrap}
+.pay-edit[data-room-card] .pe-row .btn{flex:1 1 44%}

@@ -20,6 +20,7 @@
         pending: ['pending', 'قيد المراجعة'],
         confirmed: ['confirmed', 'متأكد'],
         rejected: ['rejected', 'مرفوض'],
+        expired: ['rejected', 'انتهى وقته'],
         busy: ['busy', 'مشغول'],
         free: ['free', 'متاح']
       };

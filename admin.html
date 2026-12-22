@@ -67,6 +67,12 @@
     <div id="adminBookings"></div>
   </section>
 
+  <section class="admin-sec" id="depositSec">
+    <h2>العربون <span class="cnt">مبلغ ثابت أو نسبة</span></h2>
+    <div id="depEdits"></div>
+    <p class="dim" style="margin-top:8px">الحجز بيفضل «قيد المراجعة» لحد ما اللاعب يبعت صورة التحويل على واتساب المحل وإنت توافق عليه. لو العربون ما وصلش في المدة اللي تحددها، الحجز بيتمسح لوحده والغرفة بتتحرر.</p>
+  </section>
+
   <section class="admin-sec" id="roomsSec">
     <h2>الغرف <span class="cnt">عدّل · أضف · احذف</span></h2>
     <div id="roomEdits"></div>
@@ -202,6 +208,7 @@
         '<div class="det"><b>' + PHUI.esc(b.room ? b.room.name : (b.roomName ? b.roomName + ' (اتشالت)' : '·')) + '</b> · ' + PH.fmt.dayLabel(b.date) + ' · ' +
         PH.fmt.fmtHour(b.time) + ' · ' + b.duration + ' ساعة · <b>' + money(b.total) + '</b> كاش</div>' +
         (b.note ? '<div class="dim">ملاحظة: ' + PHUI.esc(b.note) + '</div>' : '') +
+        '<div class="dep-line ' + depClass(b) + '">' + depText(b) + '</div>' +
         acts + '</div>';
     }).join('');
 
@@ -315,6 +322,74 @@
       } catch (e) {
         PHUI.toast(e.message);
         addBtn.disabled = false; addBtn.textContent = 'إضافة طريقة الدفع';
+      }
+    });
+  }
+
+  function depClass(b) {
+    if (!b.deposit) return 'wait';
+    if (b.status === 'confirmed') return 'ok';
+    if (b.status === 'expired') return 'bad';
+    if (b.depositState === 'sent') return 'wait';
+    return 'bad';
+  }
+  function depText(b) {
+    if (!b.deposit) return 'بدون عربون';
+    if (b.status === 'confirmed') return 'العربون ' + b.deposit + ' ج.م · الحجز متأكد';
+    if (b.status === 'expired') return 'العربون ' + b.deposit + ' ج.م · الوقت عدّى من غير تحويل · الحجز اتشال';
+    if (b.depositState === 'sent') return 'العربون ' + b.deposit + ' ج.م · اللاعب قال إنه بعت الصورة · مستني موافقتك';
+    const left = b.holdExpiresAt ? Math.max(0, Math.round((new Date(b.holdExpiresAt).getTime() - Date.now()) / 60000)) : 0;
+    return 'العربون ' + b.deposit + ' ج.م · لسه ما اتبعتش · فاضل ' + left + ' دقيقة';
+  }
+
+  async function renderDeposit() {
+    const cfg = await PH.api.getDepositConfig();
+    const pays = await PH.api.getPayments();
+    const opt = pays.map(function (p) {
+      return '<option value="' + p.id + '"' + (p.id === cfg.methodId ? ' selected' : '') + '>' +
+        PHUI.esc(p.label) + ' · ' + PHUI.esc(p.value) + '</option>';
+    }).join('');
+    document.getElementById('depEdits').innerHTML =
+      '<div class="pay-edit">' +
+      '<div class="pe-head"><div class="pe-label">إعدادات العربون</div><span class="pill neutral">بيتحسب على كل حجز جديد</span></div>' +
+      roomField('طريقة الحساب', '<select class="input" id="depMode">' +
+        '<option value="fixed"' + (cfg.mode === 'fixed' ? ' selected' : '') + '>مبلغ ثابت لكل حجز</option>' +
+        '<option value="percent"' + (cfg.mode === 'percent' ? ' selected' : '') + '>نسبة من إجمالي الحجز</option>' +
+        '</select>') +
+      roomField('القيمة', '<input class="input ltr" type="number" inputmode="numeric" min="1" id="depValue" value="' + cfg.value + '">', true) +
+      roomField('بتتحول على', '<select class="input" id="depMethod">' + opt + '</select>', true) +
+      roomField('مدة الحجز المؤقت (دقيقة)', '<input class="input ltr" type="number" inputmode="numeric" min="5" max="240" id="depHold" value="' + cfg.holdMinutes + '">', true) +
+      '<p class="dim" style="margin-top:10px" id="depHelp">·</p>' +
+      '<button class="btn btn-primary btn-block" id="saveDepBtn" style="margin-top:10px">حفظ إعدادات العربون</button>' +
+      '</div>';
+
+    const help = document.getElementById('depHelp');
+    function refreshHelp() {
+      const mode = document.getElementById('depMode').value;
+      const val = Number(document.getElementById('depValue').value) || 0;
+      help.textContent = mode === 'percent'
+        ? 'كل حجز جديد هيتطلب ' + val + '% من إجماليه عربون، والباقي كاش في المحل.'
+        : 'كل حجز جديد هيتطلب ' + val + ' ج.م عربون (أو إجمالي الحجز لو أقل)، والباقي كاش في المحل.';
+    }
+    refreshHelp();
+    document.getElementById('depMode').addEventListener('change', refreshHelp);
+    document.getElementById('depValue').addEventListener('input', refreshHelp);
+
+    document.getElementById('saveDepBtn').addEventListener('click', async function () {
+      const btn = this;
+      btn.disabled = true; btn.textContent = 'بيحفظ…';
+      try {
+        await PH.api.saveDepositSettings({
+          mode: document.getElementById('depMode').value,
+          value: document.getElementById('depValue').value,
+          methodId: document.getElementById('depMethod').value,
+          holdMinutes: document.getElementById('depHold').value
+        });
+        PHUI.toast('إعدادات العربون اتحفظت');
+        renderDeposit();
+      } catch (e) {
+        PHUI.toast(e.message);
+        btn.disabled = false; btn.textContent = 'حفظ إعدادات العربون';
       }
     });
   }
@@ -452,7 +527,7 @@
     document.getElementById('dash').hidden = !isAdmin;
     document.getElementById('logoutBtn').hidden = !isAdmin;
     if (!isAdmin) return;
-    renderKpis(); renderBookings(); renderRoomEdits(); renderPayments();
+    renderKpis(); renderBookings(); renderDeposit(); renderRoomEdits(); renderPayments();
     if (location.hash === '#payments') {
       const el = document.getElementById('payments');
       if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth' }); }, 400);
