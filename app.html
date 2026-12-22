@@ -158,7 +158,7 @@
     document.getElementById('roomList').innerHTML = rooms.map(function (r) {
       return '<div class="room-card ' + r.status + '" data-rid="' + r.id + '">' +
         '<div class="top"><div><div class="nm">' + PHUI.esc(r.name) + '</div>' +
-        '<div class="meta">' + PHUI.esc(r.type) + ' · ' + PHUI.esc(r.screen) + ' · لحد ' + r.seats + ' أفراد</div></div>' +
+        '<div class="meta">' + PHUI.esc(r.type) + (r.screen ? ' · ' + PHUI.esc(r.screen) : '') + ' · لحد ' + r.seats + ' أفراد</div></div>' +
         PHUI.pill(r.status) + '</div>' +
         (r.note ? '<div class="dim">' + PHUI.esc(r.note) + '</div>' : '') +
         '<div class="btm"><div class="pr">' + r.price + ' <small>ج.م / ساعة</small>' + (window.DK && DK.config.placeholder.prices ? '<span class="ph-tag">مبدئي</span>' : '') + '</div>' +
@@ -284,7 +284,7 @@
       return '<div class="bk-card">' +
         '<div class="row-between"><div><div class="code">كود ' + PHUI.esc(b.code) + '</div>' +
         '<div class="when">' + PH.fmt.dayLabel(b.date) + ' · ' + PH.fmt.fmtHour(b.time) + ' · ' + b.duration + ' ساعة</div>' +
-        '<div class="rm">' + PHUI.esc(b.room ? b.room.name : 'غرفة') + ' · ' + money(b.total) + ' كاش في المحل</div></div>' +
+        '<div class="rm">' + PHUI.esc(b.room ? b.room.name : (b.roomName || 'غرفة')) + (b.room ? '' : ' · الغرفة اتشالت من الموقع') + ' · ' + money(b.total) + ' كاش في المحل</div></div>' +
         PHUI.pill(b.status) + '</div>' +
         (canCancel ? '<div class="acts"><button class="btn btn-sm btn-bad" data-cancel="' + b.id + '">إلغاء الحجز</button></div>' : '') +
         '</div>';

@@ -54,8 +54,8 @@
   </section>
 
   <section class="strip" data-reveal>
-    <div class="cell"><b>5</b><span>غرف PS5 <span class="ph-tag">مبدئي</span></span></div>
-    <div class="cell"><b>8</b><span>أفراد في أكبر غرفة</span></div>
+    <div class="cell"><b id="roomCount">5</b><span>غرف PS5 <span class="ph-tag">مبدئي</span></span></div>
+    <div class="cell"><b id="maxSeats">8</b><span>أفراد في أكبر غرفة</span></div>
     <div class="cell"><b>بروجيكتور</b><span>+ كنب كبير</span></div>
     <div class="cell"><b>3 ص</b><span>بنقفل 3 الفجر</span></div>
   </section>
@@ -163,6 +163,10 @@
   document.getElementById('telBtn2').href = PHUI.telLink();
 
   const rooms = await PH.api.getRooms();
+  const countEl = document.getElementById('roomCount');
+  const seatsEl = document.getElementById('maxSeats');
+  if (countEl) countEl.textContent = rooms.length;
+  if (seatsEl) seatsEl.textContent = rooms.reduce(function (m, r) { return Math.max(m, r.seats || 0); }, 0) || '·';
 
   document.getElementById('liveList').innerHTML = rooms.slice(0, 4).map(function (r) {
     return '<div class="mini-room">' +
@@ -174,7 +178,8 @@
   document.getElementById('priceList').innerHTML = rooms.map(function (r) {
     return '<div class="price-card" data-reveal>' +
       '<div><div class="ttl">' + PHUI.esc(r.name) + '</div>' +
-      '<div class="sub">' + PHUI.esc(r.type) + ' · ' + PHUI.esc(r.screen) + ' · لحد ' + r.seats + ' أفراد</div></div>' +
+      '<div class="sub">' + PHUI.esc(r.type) + (r.screen ? ' · ' + PHUI.esc(r.screen) : '') + ' · لحد ' + r.seats + ' أفراد</div>' +
+      (r.note ? '<div class="dim" style="font-size:12px;margin-top:4px">' + PHUI.esc(r.note) + '</div>' : '') + '</div>' +
       '<div class="amt">' + r.price + ' <small>ج.م / ساعة</small>' + (window.DK && DK.config.placeholder.prices ? '<span class="ph-tag">مبدئي</span>' : '') + '</div>' +
       '</div>';
   }).join('');
