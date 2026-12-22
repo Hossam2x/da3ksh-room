@@ -122,6 +122,7 @@
       const d = JSON.parse(raw);
       d.rooms = d.rooms || []; d.bookings = d.bookings || []; d.offers = d.offers || [];
       d.users = d.users || []; d.seen = d.seen || {};
+      if (!d.rooms.length) { d.rooms = seed().rooms; write(d); }   // حماية: المحل ما يفضلش من غير غرف
       d.rooms.forEach(function (r) {
         if (r.price === undefined || r.price === null) r.price = 0;
         if (r.seats === undefined || r.seats === null) r.seats = 4;
@@ -482,6 +483,7 @@
       const d = read();
       const room = d.rooms.find(function (r) { return r.id === id; });
       if (!room) throw new Error('الغرفة مش موجودة');
+      if (d.rooms.length <= 1) throw new Error('لازم تسيب غرفة واحدة على الأقل في المحل');
       const t = todayISO();
       const upcoming = d.bookings.filter(function (b) {
         return b.roomId === id && (b.status === 'pending' || b.status === 'confirmed') && b.date >= t;
