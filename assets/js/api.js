@@ -177,6 +177,11 @@
 
   function detectMode() {
     if (modePromise) return modePromise;
+    /* على استضافة ملفات ثابتة (GitHub Pages) مفيش سيرفر، فمنسألش أصلاً */
+    if (typeof location !== 'undefined' && /(^|\.)github\.io$/.test(location.hostname)) {
+      modePromise = Promise.resolve('demo');
+      return modePromise;
+    }
     modePromise = (async function () {
       try {
         const ctl = new AbortController();

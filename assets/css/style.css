@@ -431,7 +431,7 @@ select.input{
 .dep-amt{font-size:15px;font-weight:600;margin-bottom:6px}
 .dep-amt b{color:#ffd166;font-size:19px}
 .dep-line{font-size:12.5px;margin-top:8px;padding:7px 10px;border-radius:10px;line-height:1.6}
-.dep-line.neutral{background:rgba(255,255,255,.05);color:var(--muted)}
+.dep-line.neutral{background:rgba(255,255,255,.05);color:#c7cde4}
 .dep-line.ok{background:rgba(52,211,153,.12);color:#6ee7b7}
 .dep-line.wait{background:rgba(251,191,36,.12);color:#fcd34d}
 .dep-line.bad{background:rgba(251,113,133,.12);color:#fda4af}
@@ -452,6 +452,11 @@ body{padding-top:var(--demo-h,0px)}
 
 /* ---------- Desktop / web ---------- */
 .admin-sec{scroll-margin-top:calc(var(--demo-h,0px) + 86px)}
+@media(min-width:700px){
+  body[data-page="payments"] .wrap-sm,body.app-body .wrap-sm{max-width:720px;padding-left:20px;padding-right:20px}
+  body.app-body #roomList,body.app-body #bookingList,body.app-body #offerList,
+  body[data-page="payments"] #payList{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+}
 @media(min-width:900px){
   body[data-page="payments"] .wrap-sm,body.app-body .wrap-sm{max-width:960px;padding-left:24px;padding-right:24px}
   body.app-body #roomList{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
