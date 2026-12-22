@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body>
 
@@ -108,6 +109,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/motion.js"></script>
 <script>
 (function () {
   const money = PH.fmt.money;
@@ -142,15 +144,39 @@
     });
   });
 
+  const kpiPrev = {};
+  function kpiCell(key, value, suffix, extraClass) {
+    const from = (key in kpiPrev) ? kpiPrev[key] : 0;
+    kpiPrev[key] = value;
+    return '<div class="kpi' + (extraClass ? ' ' + extraClass : '') + '"><b data-kpi="' + key + '" data-from="' + from +
+      '" data-to="' + value + '" data-suffix="' + (suffix || '') + '">' + value + (suffix || '') + '</b>';
+  }
+
   async function renderKpis() {
     const st = await PH.api.getStats();
     document.getElementById('userCount').textContent = st.users;
     document.getElementById('todayLabel').textContent = PH.fmt.fmtDate(PH.api.todayISO()) + ' · ' + PH.fmt.fmtHour(new Date().getHours());
     document.getElementById('kpis').innerHTML =
-      '<div class="kpi"><b>' + st.todayCount + '</b><span>حجوزات النهارده</span></div>' +
-      '<div class="kpi hi"><b>' + st.pending + '</b><span>في انتظار الموافقة</span></div>' +
-      '<div class="kpi"><b>' + st.revenue + ' <small style="font-size:11px;color:var(--dim)">ج.م</small></b><span>إيراد النهارده (كاش)</span></div>' +
+      kpiCell('today', st.todayCount, '', '') + '<span>حجوزات النهارده</span></div>' +
+      kpiCell('pending', st.pending, '', 'hi') + '<span>في انتظار الموافقة</span></div>' +
+      kpiCell('revenue', st.revenue, ' ج.م', '') + '<span>إيراد النهارده (كاش)</span></div>' +
       '<div class="kpi"><b>' + st.freeRooms + '/' + st.totalRooms + '</b><span>غرف متاحة</span></div>';
+
+    PHUI.qsa('#kpis [data-kpi]').forEach(function (b) {
+      const to = Number(b.getAttribute('data-to')) || 0;
+      const from = Number(b.getAttribute('data-from')) || 0;
+      const suffix = b.getAttribute('data-suffix') || '';
+      if (!window.DKM || !DKM.enabled || from === to) { b.textContent = to + suffix; return; }
+      b.classList.add('dk-bump');
+      setTimeout(function () { b.classList.remove('dk-bump'); }, 650);
+      const t0 = performance.now();
+      (function step(t) {
+        const p = Math.min((t - t0) / 520, 1);
+        const e = 1 - Math.pow(1 - p, 3);
+        b.textContent = Math.round(from + (to - from) * e) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    });
   }
 
   async function renderBookings() {
@@ -169,7 +195,7 @@
         : (b.status === 'confirmed'
           ? '<div class="acts"><button class="btn btn-sm btn-bad" data-no="' + b.id + '">إلغاء التأكيد</button></div>'
           : '<div class="acts"><button class="btn btn-sm btn-ok" data-ok="' + b.id + '">موافقة</button></div>');
-      return '<div class="admin-bk ' + b.status + '">' +
+      return '<div class="admin-bk ' + b.status + '" data-bid="' + b.id + '">' +
         '<div class="l1"><div><div class="who">' + PHUI.esc(b.name) + ' <span class="code" style="font-size:11px">#' + PHUI.esc(b.code) + '</span></div>' +
         '<div class="ph">' + PHUI.esc(b.phone) + '</div></div>' + PHUI.pill(b.status) + '</div>' +
         '<div class="det"><b>' + PHUI.esc(b.room ? b.room.name : '·') + '</b> · ' + PH.fmt.dayLabel(b.date) + ' · ' +
@@ -181,13 +207,17 @@
     PHUI.qsa('[data-ok]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         await PH.api.setBookingStatus(btn.dataset.ok, 'confirmed');
-        PHUI.toast('الحجز اتأكد'); renderBookings(); renderKpis();
+        PHUI.toast('الحجز اتأكد');
+        await renderBookings(); renderKpis();
+        if (window.DKM) DKM.flash(document.querySelector('.admin-bk[data-bid="' + btn.dataset.ok + '"]'), 'dk-approved');
       });
     });
     PHUI.qsa('[data-no]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         await PH.api.setBookingStatus(btn.dataset.no, 'rejected');
-        PHUI.toast('الحجز اترفض'); renderBookings(); renderKpis();
+        PHUI.toast('الحجز اترفض');
+        await renderBookings(); renderKpis();
+        if (window.DKM) DKM.flash(document.querySelector('.admin-bk[data-bid="' + btn.dataset.no + '"]'), 'dk-rejected');
       });
     });
   }

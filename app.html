@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body class="app-body">
 
@@ -118,6 +119,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/motion.js"></script>
 <script>
 (function () {
   const s = PHUI.requireUser();
@@ -129,7 +131,9 @@
   document.getElementById('hello').textContent = 'أهلاً ' + s.name;
   document.getElementById('myPhone').textContent = s.phone;
   document.getElementById('logoutBtn').addEventListener('click', function () {
-    PH.clearSession(); location.replace('index.html');
+    if (!confirm('تحب تعمل خروج؟ هتحتاج تدخل تاني بكود جديد.')) return;
+    PH.clearSession();
+    location.replace('index.html');
   });
 
   /* ---------- tabs ---------- */
@@ -145,12 +149,14 @@
   document.getElementById('bellBtn').addEventListener('click', function () { setTab('offers'); });
 
   /* ---------- rooms ---------- */
+  let roomsFirstRender = true;
+  const lastStatus = {};
   async function renderRooms() {
     rooms = await PH.api.getRooms();
     const free = rooms.filter(function (r) { return r.status === 'free'; }).length;
     document.getElementById('roomsCount').textContent = free + ' من ' + rooms.length + ' غرف متاحة دلوقتي';
     document.getElementById('roomList').innerHTML = rooms.map(function (r) {
-      return '<div class="room-card ' + r.status + '">' +
+      return '<div class="room-card ' + r.status + '" data-rid="' + r.id + '">' +
         '<div class="top"><div><div class="nm">' + PHUI.esc(r.name) + '</div>' +
         '<div class="meta">' + PHUI.esc(r.type) + ' · ' + PHUI.esc(r.screen) + ' · لحد ' + r.seats + ' أفراد</div></div>' +
         PHUI.pill(r.status) + '</div>' +
@@ -159,6 +165,21 @@
         '<button class="btn btn-sm btn-primary" data-book="' + r.id + '">' + (r.status === 'free' ? 'احجز' : 'احجز ميعاد تاني') + '</button></div>' +
         '</div>';
     }).join('');
+    PHUI.qsa('#roomList .room-card').forEach(function (card, i) {
+      const id = card.getAttribute('data-rid');
+      const status = card.classList.contains('free') ? 'free' : 'busy';
+      if (!roomsFirstRender && lastStatus[id] && lastStatus[id] !== status) {
+        card.classList.add('dk-changed');
+        setTimeout(function () { card.classList.remove('dk-changed'); }, 950);
+      }
+      lastStatus[id] = status;
+      if (roomsFirstRender && window.DKM && DKM.enabled) {
+        card.classList.add('dk-card-in');
+        card.style.animationDelay = (i * 45) + 'ms';
+      }
+    });
+    roomsFirstRender = false;
+
     PHUI.qsa('[data-book]').forEach(function (b) {
       b.addEventListener('click', function () { openSheet(b.dataset.book); });
     });

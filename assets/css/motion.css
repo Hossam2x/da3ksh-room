@@ -1,0 +1,119 @@
+/* ==========================================================
+   DA3KSH Room · حركة خفيفة (transform/opacity بس)
+   كل حاجة بتتحترم prefers-reduced-motion، ومفيش حاجة
+   بتتخفي لو الجافاسكريبت مش شغال (الكلاس js-anim هو اللي بيخفي).
+   ========================================================== */
+:root{--m-fast:.16s;--m-mid:.3s;--m-slow:.55s;--ease:cubic-bezier(.2,.7,.2,1)}
+
+/* ---------- دخول الصفحة ---------- */
+.js-anim body{animation:dkPageIn .24s var(--ease) both}
+@keyframes dkPageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.dk-leaving{opacity:0;transform:scale(.995);transition:opacity .13s ease,transform .13s ease}
+
+/* ---------- الهيرو ---------- */
+.hero{position:relative}
+.hero-glow{
+  position:absolute;inset:-30% -15% -20% -15%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(42% 42% at 32% 32%, rgba(255,45,155,.30), transparent 70%),
+    radial-gradient(38% 38% at 74% 58%, rgba(34,230,255,.24), transparent 70%),
+    radial-gradient(32% 32% at 52% 12%, rgba(198,255,61,.16), transparent 70%);
+  filter:blur(28px);opacity:.85;will-change:transform;
+  animation:dkGlow 16s ease-in-out infinite alternate;
+}
+@keyframes dkGlow{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.12)}}
+
+.js-anim .hero-in > *{opacity:0;transform:translateY(16px)}
+.js-anim .hero-in.in > *{opacity:1;transform:none;
+  transition:opacity var(--m-slow) var(--ease),transform var(--m-slow) var(--ease)}
+.js-anim .hero-in.in > *:nth-child(1){transition-delay:.02s}
+.js-anim .hero-in.in > *:nth-child(2){transition-delay:.08s}
+.js-anim .hero-in.in > *:nth-child(3){transition-delay:.14s}
+.js-anim .hero-in.in > *:nth-child(4){transition-delay:.20s}
+.js-anim .hero-in.in > *:nth-child(5){transition-delay:.26s}
+
+/* شريط النيون في الاسم */
+.neonword{background-size:220% 100%;animation:dkShimmer 9s linear infinite}
+@keyframes dkShimmer{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+
+/* ---------- ظهور عند التمرير ---------- */
+.js-anim [data-reveal]{opacity:0;transform:translateY(18px)}
+.js-anim [data-reveal].is-in{
+  opacity:1;transform:none;
+  transition:opacity var(--m-slow) var(--ease),transform var(--m-slow) var(--ease);
+}
+
+/* ---------- أزرار ---------- */
+.btn{transition:transform var(--m-fast) var(--ease),box-shadow var(--m-fast) var(--ease),filter var(--m-fast) var(--ease)}
+.btn:active{transform:scale(.975)}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.34) 50%,transparent 68%);
+  transform:translateX(-130%);
+}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary:hover::after{transform:translateX(130%);transition:transform .65s var(--ease)}
+}
+
+/* ---------- كروت الغرف ---------- */
+.room-card{transition:transform var(--m-fast) var(--ease),box-shadow var(--m-fast) var(--ease),border-color var(--m-fast) var(--ease)}
+@media (hover:hover){
+  .room-card:hover{transform:translateY(-3px);box-shadow:0 20px 38px -24px rgba(255,45,155,.85)}
+  .price-card:hover{transform:translateY(-2px)}
+}
+.price-card{transition:transform var(--m-fast) var(--ease)}
+
+/* تغيّر حالة الغرفة (متاح/مشغول) */
+.room-card.dk-changed{animation:dkFreePulse .9s var(--ease)}
+.room-card.dk-changed.busy{animation-name:dkBusyPulse}
+@keyframes dkFreePulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 16px rgba(52,211,153,0)}}
+@keyframes dkBusyPulse{0%{box-shadow:0 0 0 0 rgba(251,113,133,.5)}100%{box-shadow:0 0 0 16px rgba(251,113,133,0)}}
+
+/* ---------- لوحة المحل ---------- */
+.admin-bk.dk-approved{animation:dkApprove 1s var(--ease)}
+@keyframes dkApprove{
+  0%{box-shadow:0 0 0 0 rgba(52,211,153,.6);border-color:rgba(52,211,153,.9)}
+  100%{box-shadow:0 0 0 18px rgba(52,211,153,0);border-color:rgba(255,255,255,.14)}
+}
+.admin-bk.dk-rejected{animation:dkReject 1s var(--ease)}
+@keyframes dkReject{
+  0%{box-shadow:0 0 0 0 rgba(251,113,133,.55);border-color:rgba(251,113,133,.9)}
+  100%{box-shadow:0 0 0 18px rgba(251,113,133,0);border-color:rgba(255,255,255,.14)}
+}
+.kpi b{transition:color var(--m-mid) var(--ease)}
+.kpi b.dk-bump{color:#7cf0ff}
+
+/* ---------- تبويبات ---------- */
+.tabpane{transition:opacity .22s var(--ease),transform .22s var(--ease)}
+.js-anim .tabpane:not(.active){opacity:0;transform:translateY(6px)}
+
+/* ---------- شيت الحجز ---------- */
+.sheet{transition:transform .34s cubic-bezier(.18,.9,.24,1),opacity .24s ease}
+
+/* ---------- احترام تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important;
+  }
+  .js-anim [data-reveal],.js-anim .hero-in > *{opacity:1 !important;transform:none !important}
+  .hero-glow{animation:none !important}
+}
+
+/* ---------- دخول كروت الغرف أول مرة ---------- */
+.room-card.dk-card-in{animation:dkCardIn .42s var(--ease) both}
+@keyframes dkCardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- تظبيط الهيدر على الموبايل ---------- */
+@media (max-width:430px){
+  .topbar-in{gap:6px}
+  .topbar-in .brand .neonword{font-size:15px}
+  .topbar-in .brand small{font-size:10px}
+  .topbar-in .btn-sm{padding:8px 10px;font-size:12.5px;border-radius:10px}
+  .topbar-in .logo{width:34px;height:34px;font-size:11px}
+}
+
+/* الهيرو: الجلو ما يوسّعش الصفحة أفقياً */
+.hero{overflow:hidden}

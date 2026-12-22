@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body data-page="landing">
 
@@ -22,14 +23,18 @@
       <a href="#offers">العروض</a>
       <a href="#contact">المكان والمواعيد</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="login.html">احجز دلوقتي</a>
+    <div class="row" style="gap:8px">
+      <a class="btn btn-sm btn-ghost" id="loginBtn" href="login.html">دخول</a>
+      <a class="btn btn-primary btn-sm" href="login.html">احجز</a>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
 
   <section class="hero">
-    <div>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-in">
       <span class="eyebrow"><i class="live-dot"></i> مفتوح دلوقتي · لحد 3 الفجر</span>
       <h1>DA3KSH Room · <span>احجز غرفة لشلتك</span> بالساعة والعبوا براحتكم</h1>
       <p class="lead">غرف PS5 مرقّمة، كل غرفة بابها بيقفل وتكييف وشاشة كبيرة، وغرفة البروجيكتور بكنب واسع لـ 8 أفراد. احجز بالساعة وشوف المتاح دلوقتي قبل ما تيجي.</p>
@@ -41,21 +46,21 @@
       <p class="dim" style="margin-top:12px">الدفع كاش في المحل · الحجز مجاني ومش بياخد أي عربون.</p>
     </div>
 
-    <aside class="live-panel">
+    <aside class="live-panel hero-in">
       <h3><i class="live-dot"></i> المتاح دلوقتي في المحل</h3>
       <div id="liveList"><div class="mini-room"><span class="mt">بنجيب الحالة…</span></div></div>
       <a class="btn btn-primary btn-block btn-sm" href="login.html" style="margin-top:14px">شوف كل الغرف</a>
     </aside>
   </section>
 
-  <section class="strip">
+  <section class="strip" data-reveal>
     <div class="cell"><b>5</b><span>غرف PS5 <span class="ph-tag">مبدئي</span></span></div>
     <div class="cell"><b>8</b><span>أفراد في أكبر غرفة</span></div>
     <div class="cell"><b>بروجيكتور</b><span>+ كنب كبير</span></div>
     <div class="cell"><b>3 ص</b><span>بنقفل 3 الفجر</span></div>
   </section>
 
-  <section class="block" id="features">
+  <section class="block" id="features" data-reveal>
     <div class="sec-head">
       <div>
         <h2>ليه DA3KSH Room؟</h2>
@@ -70,7 +75,7 @@
     </div>
   </section>
 
-  <section class="block" id="prices">
+  <section class="block" id="prices" data-reveal>
     <div class="sec-head">
       <div>
         <h2>الغرف والأسعار</h2>
@@ -82,7 +87,7 @@
     <p class="ph-note" style="margin-top:14px">الأسعار وعدد الغرف والعنوان وأرقام التواصل في النسخة دي مبدئية، لحد ما صاحب المحل يبعتها.</p>
   </section>
 
-  <section class="block" id="offers">
+  <section class="block" id="offers" data-reveal>
     <div class="sec-head">
       <div>
         <h2>عروض للشلل</h2>
@@ -92,10 +97,10 @@
     <div class="grid-2" id="offerList"></div>
   </section>
 
-  <section class="block" id="contact">
+  <section class="block" id="contact" data-reveal>
     <div class="sec-head"><div><h2>المكان والمواعيد</h2><p>تعالى في أي وقت، أو كلمنا الأول.</p></div></div>
     <div class="grid-2">
-      <div class="contact-box">
+      <div class="contact-box" data-reveal>
         <div class="contact-line"><span class="k">العنوان</span><span>شارع فيصل، الجيزة · الدور التاني <span class="ph-tag">مبدئي</span></span></div>
         <div class="contact-line"><span class="k">المواعيد</span><span>كل يوم من 12 الضهر لحد 3 الفجر</span></div>
         <div class="contact-line"><span class="k">موبايل</span><span dir="ltr">0100 123 4567 <span class="ph-tag">مبدئي</span></span></div>
@@ -120,6 +125,7 @@
       <a href="index.html">الرئيسية</a>
       <a href="#prices">الأسعار</a>
       <a href="#offers">العروض</a>
+      <a href="login.html" id="footLogin">دخول / حسابي</a>
       <a href="login.html">حجز</a>
       <a href="payments.html">طرق الدفع</a>
       <a href="login.html?role=admin">دخول المحل</a>
@@ -131,8 +137,26 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/api.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/motion.js"></script>
 <script>
 (async function () {
+  /* زر الدخول: لو داخل بالفعل يبقى بيوّدي على حسابه مش على صفحة الدخول */
+  (function () {
+    const btn = document.getElementById('loginBtn');
+    if (!btn) return;
+    const user = PH.getSession();
+    const admin = PH.getAdminSession();
+    if (user && user.role === 'user') {
+      btn.textContent = 'حسابي';
+      btn.href = 'app.html';
+      btn.classList.remove('btn-ghost');
+      btn.classList.add('btn-ok');
+    } else if (admin && admin.role === 'admin') {
+      btn.textContent = 'لوحة المحل';
+      btn.href = 'admin.html';
+    }
+  })();
+
   document.getElementById('waBtn').href = PHUI.waLink();
   document.getElementById('waBtn2').href = PHUI.waLink();
   document.getElementById('telBtn').href = PHUI.telLink();
@@ -148,7 +172,7 @@
   }).join('');
 
   document.getElementById('priceList').innerHTML = rooms.map(function (r) {
-    return '<div class="price-card">' +
+    return '<div class="price-card" data-reveal>' +
       '<div><div class="ttl">' + PHUI.esc(r.name) + '</div>' +
       '<div class="sub">' + PHUI.esc(r.type) + ' · ' + PHUI.esc(r.screen) + ' · لحد ' + r.seats + ' أفراد</div></div>' +
       '<div class="amt">' + r.price + ' <small>ج.م / ساعة</small>' + (window.DK && DK.config.placeholder.prices ? '<span class="ph-tag">مبدئي</span>' : '') + '</div>' +
@@ -157,7 +181,7 @@
 
   const offers = await PH.api.getOffers();
   document.getElementById('offerList').innerHTML = offers.map(function (o) {
-    return '<div class="offer-card"><span class="tag">' + PHUI.esc(o.tag) + '</span>' +
+    return '<div class="offer-card" data-reveal><span class="tag">' + PHUI.esc(o.tag) + '</span>' +
       '<h4>' + PHUI.esc(o.title) + '</h4><p>' + PHUI.esc(o.body) + '</p></div>';
   }).join('');
 })();
