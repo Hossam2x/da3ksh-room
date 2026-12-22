@@ -41,6 +41,15 @@
       return s;
     },
     cfg() { return (global.DK && global.DK.config) || {}; },
+    /* بنقيس ارتفاع شريط النسخة التجريبية عشان الهيدر ما يتغطاش */
+    demoBar() {
+      const bar = document.querySelector('.demo-bar');
+      if (!bar) { document.documentElement.style.setProperty('--demo-h', '0px'); return; }
+      const apply = function () { document.documentElement.style.setProperty('--demo-h', bar.offsetHeight + 'px'); };
+      apply();
+      global.addEventListener('resize', apply);
+      if (global.ResizeObserver) new global.ResizeObserver(apply).observe(bar);
+    },
     waLink(text) {
       const c = this.cfg();
       return 'https://wa.me/' + (c.whatsapp || '201001234567') + '?text=' +
@@ -49,4 +58,8 @@
     telLink() { return 'tel:' + (this.cfg().phone || '+201001234567'); }
   };
   global.PHUI = PHUI;
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { PHUI.demoBar(); });
+    else PHUI.demoBar();
+  }
 })(window);

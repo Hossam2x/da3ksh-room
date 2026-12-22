@@ -6,10 +6,14 @@
 <title>الغرف والحجز · DA3KSH Room</title>
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css?v=7">
-<link rel="stylesheet" href="assets/css/motion.css?v=7">
+<link rel="stylesheet" href="assets/css/style.css?v=8">
+<link rel="stylesheet" href="assets/css/motion.css?v=8">
 </head>
 <body class="app-body">
+<div class="demo-bar" role="note" aria-label="نسخة تجريبية">
+  <b>نسخة تجريبية</b> · الأرقام وبيانات الدفع هنا مش حقيقية · متحوّلش أي فلوس
+</div>
+
 
 <header class="topbar">
   <div class="topbar-in">
@@ -113,6 +117,7 @@
       <div class="dep-box" id="doneDeposit">
         <div class="dep-amt">العربون المطلوب: <b id="depAmount">·</b></div>
         <p class="dim" id="depWhere">·</p>
+        <p class="dep-warn">دي نسخة تجريبية · الرقم اللي فوق مش حقيقي · متحوّلش فلوس</p>
         <button class="btn btn-sm btn-block" id="copyDep" style="margin-bottom:8px">انسخ رقم التحويل</button>
         <a class="btn btn-wa btn-block" id="depWa" href="#">ابعت صورة التحويل على واتساب</a>
         <button class="btn btn-primary btn-block" id="depSent" style="margin-top:8px">أنا بعت الصورة</button>
@@ -125,10 +130,10 @@
 
 <div id="toast"></div>
 
-<script src="assets/js/config.js?v=7"></script>
-<script src="assets/js/api.js?v=7"></script>
-<script src="assets/js/ui.js?v=7"></script>
-<script src="assets/js/motion.js?v=7"></script>
+<script src="assets/js/config.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/ui.js?v=8"></script>
+<script src="assets/js/motion.js?v=8"></script>
 <script>
 (function () {
   const s = PHUI.requireUser();

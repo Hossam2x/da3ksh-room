@@ -101,9 +101,9 @@
         { id: 'of-2', tag: 'الويك إند', title: 'ساعتين بسعر ساعة ونص', body: 'على الغرف المرقّمة يوم الخميس والجمعة، للشلل من 4 أفراد وطالع.', createdAt: now }
       ],
       payments: [
-        { id: 'vodafone', kind: 'vodafone', label: 'فودافون كاش', value: '0100 123 4567', holder: 'DA3KSH Room' },
-        { id: 'wallet-bmisr', kind: 'wallet', label: 'محفظة بنك مصر', value: '0111 234 5678', holder: 'DA3KSH Room' },
-        { id: 'instapay', kind: 'instapay', label: 'إنستاباي', value: 'da3ksh@instapay', holder: 'DA3KSH Room' }
+        { id: 'vodafone', kind: 'vodafone', label: 'فودافون كاش', value: '0100 000 0000', holder: 'DA3KSH Room · تجريبي' },
+        { id: 'wallet-bmisr', kind: 'wallet', label: 'محفظة بنك مصر', value: '0111 000 0000', holder: 'DA3KSH Room · تجريبي' },
+        { id: 'instapay', kind: 'instapay', label: 'إنستاباي', value: 'demo@notreal', holder: 'DA3KSH Room · تجريبي' }
       ],
       users: [
         { phone: '01098765432', name: 'محمود سيد', joinedAt: now },
@@ -133,6 +133,13 @@
       });
       if (!Array.isArray(d.payments)) { d.payments = seed().payments; write(d); }  // لو المحل مسح كل الطرق، مش بترجع لوحدها
       d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+      /* الأرقام القديمة التجريبية بتتحول لأرقام شكلها تجريبي واضح */
+      const FAKE = { '0100 123 4567': '0100 000 0000', '0111 234 5678': '0111 000 0000', 'da3ksh@instapay': 'demo@notreal' };
+      let migrated = false;
+      (d.payments || []).forEach(function (p) {
+        if (FAKE[p.value]) { p.value = FAKE[p.value]; p.holder = (p.holder || 'DA3KSH Room') + ' · تجريبي'; migrated = true; }
+      });
+      if (migrated) write(d);
       expireStale(d);
       return d;
     } catch (e) { const d = seed(); try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch (_) {} return d; }

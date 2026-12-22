@@ -6,10 +6,14 @@
 <title>طرق الدفع · DA3KSH Room</title>
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css?v=7">
-<link rel="stylesheet" href="assets/css/motion.css?v=7">
+<link rel="stylesheet" href="assets/css/style.css?v=8">
+<link rel="stylesheet" href="assets/css/motion.css?v=8">
 </head>
 <body>
+<div class="demo-bar" role="note" aria-label="نسخة تجريبية">
+  <b>نسخة تجريبية</b> · الأرقام وبيانات الدفع هنا مش حقيقية · متحوّلش أي فلوس
+</div>
+
 
 <header class="topbar">
   <div class="topbar-in">
@@ -25,13 +29,14 @@
 
 <main class="wrap-sm" style="padding-top:20px">
   <h1 style="font-size:22px">طرق الدفع</h1>
-  <p class="sub muted" style="font-size:13.5px;margin:6px 0 18px">تحوّل على المحل قبل ما تيجي، أو تدفع كاش في المكان. الأرقام دي بتاعت المحل ومتأكدة من الإدارة.</p>
+  <p class="sub muted" style="font-size:13.5px;margin:6px 0 18px">الدفع الأساسي كاش في المحل. لو حوّلت على المحفظة، حوّل على الرقم اللي المحل يأكده لك بنفسه.</p>
 
   <div id="adminNote"></div>
+  <p class="pay-demo-note">دي نسخة تجريبية للمحل: الأرقام اللي تحت مش أرقام حقيقية. متحوّلش عليها أي فلوس.</p>
 
   <div class="cash-note">
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M2.5 10.5h19M6 14.5h3"/></svg>
-    <div><b>الحجز نفسه مش محتاج دفع أونلاين.</b> بتأكد الحجز وبعدين تدفع في المحل كاش. الأرقام اللي تحت لو حبيت تحوّل قبل ما تيجي أو تسدد حجز شلة.</div>
+    <div><b>الحجز بيتأكد بعد دفع العربون.</b> بتحوّل العربون على رقم من اللي تحت، وتبعت صورة التحويل على واتساب المحل، والمحل يأكد الحجز. الباقي كاش في المحل.</div>
   </div>
 
   <div class="stack" id="payList">
@@ -53,10 +58,10 @@
 
 <div id="toast"></div>
 
-<script src="assets/js/config.js?v=7"></script>
-<script src="assets/js/api.js?v=7"></script>
-<script src="assets/js/ui.js?v=7"></script>
-<script src="assets/js/motion.js?v=7"></script>
+<script src="assets/js/config.js?v=8"></script>
+<script src="assets/js/api.js?v=8"></script>
+<script src="assets/js/ui.js?v=8"></script>
+<script src="assets/js/motion.js?v=8"></script>
 <script>
 (async function () {
   const admin = PH.getAdminSession();
