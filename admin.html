@@ -72,9 +72,9 @@
   </section>
 
   <section class="admin-sec" id="payments">
-    <h2>أرقام الدفع <span class="cnt">اللي بتظهر للعملاء في صفحة طرق الدفع</span></h2>
+    <h2>طرق الدفع <span class="cnt">غيّر · أضف · احذف</span></h2>
     <div id="payEdits"></div>
-    <p class="dim" style="margin-top:8px">أي تعديل هنا بيظهر فوراً للعميل في صفحة «طرق الدفع» (قراءة فقط عنده).</p>
+    <p class="dim" style="margin-top:8px">أي تعديل هنا بيظهر فوراً للعميل في صفحة «طرق الدفع»، والعميل بيشوفها قراءة فقط.</p>
   </section>
 
   <section class="admin-sec">
@@ -192,34 +192,99 @@
     });
   }
 
+  const KIND_OPTS = [
+    ['vodafone', 'فودافون كاش'],
+    ['wallet', 'محفظة بنك'],
+    ['instapay', 'إنستاباي'],
+    ['cash', 'كاش'],
+    ['other', 'طريقة تانية']
+  ];
+  function kindSelect(current, attr) {
+    return '<select class="input" ' + attr + '>' + KIND_OPTS.map(function (k) {
+      return '<option value="' + k[0] + '"' + (current === k[0] ? ' selected' : '') + '>' + k[1] + '</option>';
+    }).join('') + '</select>';
+  }
+
+  function payField(label, inner, mt) {
+    return '<div class="field"' + (mt ? ' style="margin-top:8px"' : '') + '><label>' + label + '</label>' + inner + '</div>';
+  }
+
   async function renderPayments() {
     const list = await PH.api.getPayments();
-    document.getElementById('payEdits').innerHTML = list.map(function (p) {
-      const kindLabel = p.kind === 'instapay' ? 'إنستاباي' : (p.kind === 'vodafone' ? 'محفظة موبايل' : 'محفظة بنك');
+
+    const rows = list.map(function (p) {
       return '<div class="pay-edit" data-pay="' + p.id + '">' +
-        '<div class="pe-head"><div class="pe-label">' + PHUI.esc(p.label) + '</div>' +
-        '<span class="pill neutral">' + kindLabel + '</span></div>' +
-        '<div class="field"><label>الرقم أو العنوان</label>' +
-        '<input class="input ltr" data-field="value" value="' + PHUI.esc(p.value) + '"></div>' +
-        '<div class="pe-row" style="margin-top:8px">' +
-        '<div class="field"><label>الاسم المسجل</label>' +
-        '<input class="input" data-field="holder" value="' + PHUI.esc(p.holder || '') + '"></div>' +
-        '<button class="btn btn-sm btn-primary" data-save="' + p.id + '">حفظ</button>' +
+        payField('اسم الطريقة', '<input class="input" data-field="label" value="' + PHUI.esc(p.label) + '">') +
+        payField('نوعها (بيحدد لون وشكل الكارت عند العميل)', kindSelect(p.kind, 'data-field="kind"'), true) +
+        payField('الرقم أو العنوان', '<input class="input ltr" data-field="value" value="' + PHUI.esc(p.value) + '">', true) +
+        payField('الاسم المسجل', '<input class="input" data-field="holder" value="' + PHUI.esc(p.holder || '') + '">', true) +
+        '<div class="pe-row" style="margin-top:10px">' +
+        '<button class="btn btn-sm btn-primary" data-save="' + p.id + '">حفظ التعديل</button>' +
+        '<button class="btn btn-sm btn-bad" data-del="' + p.id + '">حذف الطريقة</button>' +
         '</div></div>';
     }).join('');
+
+    const addForm =
+      '<div class="pay-edit pay-new" id="payNew">' +
+      '<div class="pe-head"><div class="pe-label">إضافة طريقة دفع جديدة</div>' +
+      '<span class="pill neutral">بتظهر للعملاء فوراً</span></div>' +
+      payField('اسم الطريقة', '<input class="input" id="newLabel" placeholder="مثال: محفظة أورنج كاش">') +
+      payField('النوع', kindSelect('other', 'id="newKind"'), true) +
+      payField('الرقم أو العنوان', '<input class="input ltr" id="newValue" placeholder="0122 000 1111">', true) +
+      payField('الاسم المسجل', '<input class="input" id="newHolder" placeholder="اسم صاحب الحساب">', true) +
+      '<button class="btn btn-primary btn-block" id="addPayBtn" style="margin-top:12px">إضافة طريقة الدفع</button>' +
+      '</div>';
+
+    document.getElementById('payEdits').innerHTML = rows + addForm;
 
     PHUI.qsa('[data-save]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         const row = btn.closest('.pay-edit');
-        const value = row.querySelector('[data-field="value"]').value;
-        const holder = row.querySelector('[data-field="holder"]').value;
+        const patch = {
+          label: row.querySelector('[data-field="label"]').value,
+          kind: row.querySelector('[data-field="kind"]').value,
+          value: row.querySelector('[data-field="value"]').value,
+          holder: row.querySelector('[data-field="holder"]').value
+        };
         btn.disabled = true; btn.textContent = 'بيحفظ…';
         try {
-          await PH.api.savePayment(btn.dataset.save, { value: value, holder: holder });
+          await PH.api.savePayment(btn.dataset.save, patch);
           PHUI.toast('اتحفظ، وبيظهر عند العملاء دلوقتي');
-        } catch (e) { PHUI.toast(e.message); }
-        btn.disabled = false; btn.textContent = 'حفظ';
+          renderPayments();
+        } catch (e) { PHUI.toast(e.message); btn.disabled = false; btn.textContent = 'حفظ التعديل'; }
       });
+    });
+
+    PHUI.qsa('[data-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const row = btn.closest('.pay-edit');
+        const label = row.querySelector('[data-field="label"]').value || 'الطريقة دي';
+        if (!confirm('تحذف «' + label + '»؟ هتختفي من صفحة العملاء.')) return;
+        btn.disabled = true;
+        try {
+          await PH.api.removePayment(btn.dataset.del);
+          PHUI.toast('اتحذفت');
+          renderPayments();
+        } catch (e) { PHUI.toast(e.message); btn.disabled = false; }
+      });
+    });
+
+    const addBtn = document.getElementById('addPayBtn');
+    if (addBtn) addBtn.addEventListener('click', async function () {
+      addBtn.disabled = true; addBtn.textContent = 'بيضيف…';
+      try {
+        await PH.api.addPayment({
+          label: document.getElementById('newLabel').value,
+          kind: document.getElementById('newKind').value,
+          value: document.getElementById('newValue').value,
+          holder: document.getElementById('newHolder').value
+        });
+        PHUI.toast('الطريقة اتضافت وظهرت للعملاء');
+        renderPayments();
+      } catch (e) {
+        PHUI.toast(e.message);
+        addBtn.disabled = false; addBtn.textContent = 'إضافة طريقة الدفع';
+      }
     });
   }
 

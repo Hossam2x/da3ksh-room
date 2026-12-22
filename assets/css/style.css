@@ -412,3 +412,14 @@ footer.foot a{color:var(--muted)}
   .hero h1{font-size:27px}
   .strip .cell b{font-size:19px}
 }
+
+/* ---------- محرر طرق الدفع في لوحة المحل ---------- */
+select.input{
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 18px) calc(50% + 2px),calc(0% + 23px) calc(50% + 2px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  padding-inline-end:16px;cursor:pointer;
+}
+.pay-edit .pe-row .btn{flex:1}
+.pay-new{border-style:dashed;border-color:rgba(255,45,153,.35);background:rgba(255,45,155,.04)}

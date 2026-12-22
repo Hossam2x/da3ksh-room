@@ -100,7 +100,7 @@
       const d = JSON.parse(raw);
       d.rooms = d.rooms || []; d.bookings = d.bookings || []; d.offers = d.offers || [];
       d.users = d.users || []; d.seen = d.seen || {};
-      if (!d.payments || !d.payments.length) { d.payments = seed().payments; write(d); }
+      if (!Array.isArray(d.payments)) { d.payments = seed().payments; write(d); }  // لو المحل مسح كل الطرق، مش بترجع لوحدها
       return d;
     } catch (e) { const d = seed(); try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch (_) {} return d; }
   }
@@ -303,6 +303,35 @@
       if (patch.label !== undefined) item.label = String(patch.label).trim();
       write(d);
       return item;
+    },
+
+    async addPayment(data) {
+      await sleep(200);
+      const d = read();
+      const label = String((data && data.label) || '').trim();
+      const value = String((data && data.value) || '').trim();
+      if (!label) throw new Error('اكتب اسم طريقة الدفع');
+      if (!value) throw new Error('اكتب الرقم أو العنوان');
+      const item = {
+        id: 'pay-' + Math.random().toString(36).slice(2, 7),
+        kind: (data && data.kind) || 'other',
+        label: label,
+        value: value,
+        holder: String((data && data.holder) || '').trim()
+      };
+      d.payments.push(item);
+      write(d);
+      return item;
+    },
+
+    async removePayment(id) {
+      await sleep(180);
+      const d = read();
+      const before = d.payments.length;
+      d.payments = d.payments.filter(function (p) { return p.id !== id; });
+      if (d.payments.length === before) throw new Error('طريقة الدفع مش موجودة');
+      write(d);
+      return true;
     },
 
     async adminBookings() {

@@ -38,7 +38,7 @@
   </div>
 
   <div style="height:20px"></div>
-  <a class="btn btn-primary btn-block" href="login.html" id="bookBtn">احجز جهاز</a>
+  <a class="btn btn-primary btn-block" href="login.html" id="bookBtn">احجز غرفة</a>
 
   <footer class="foot">
     <div class="links">
@@ -76,10 +76,12 @@
 
   const COLORS = {
     vodafone: 'linear-gradient(145deg,#e60000,#a30000)',
-    wallet: 'linear-gradient(145deg,#8b5cf6,#5b21b6)',
-    instapay: 'linear-gradient(145deg,#22d3ee,#0e7490)'
+    wallet: 'linear-gradient(145deg,#ff2d9b,#b3005e)',
+    instapay: 'linear-gradient(145deg,#22e6ff,#0e7490)',
+    cash: 'linear-gradient(145deg,#34d399,#128c4a)',
+    other: 'linear-gradient(145deg,#ffb020,#b45309)'
   };
-  const INITIALS = { vodafone: 'VF', wallet: 'BM', instapay: 'IP' };
+  const INITIALS = { vodafone: 'VF', wallet: 'BM', instapay: 'IP', cash: 'كاش', other: '·' };
 
   const list = await PH.api.getPayments();
   document.getElementById('payList').innerHTML = list.map(function (p) {
