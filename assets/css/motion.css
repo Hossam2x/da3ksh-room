@@ -60,7 +60,7 @@ body.dk-leaving{opacity:0;transform:scale(.995);transition:opacity .13s ease,tra
 
 /* ---------- كروت الغرف ---------- */
 .room-card{transition:transform var(--m-fast) var(--ease),box-shadow var(--m-fast) var(--ease),border-color var(--m-fast) var(--ease)}
-.room-card:hover{transform:translateY(-3px);box-shadow:0 20px 38px -24px rgba(255,45,155,.85);border-color:rgba(255,45,155,.45)}
+.room-card:hover{transform:translateY(-4px);box-shadow:0 24px 42px -22px rgba(255,45,155,.95),0 0 0 1px rgba(255,45,155,.55);border-color:rgba(255,45,155,.65)}
 .price-card:hover{transform:translateY(-2px)}
 .price-card{transition:transform var(--m-fast) var(--ease)}
 
