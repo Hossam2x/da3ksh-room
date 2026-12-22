@@ -53,16 +53,15 @@ body.dk-leaving{opacity:0;transform:scale(.995);transition:opacity .13s ease,tra
   transform:translateX(-130%);
 }
 @media (hover:hover){
-  .btn:hover{transform:translateY(-1px)}
   .btn-primary:hover::after{transform:translateX(130%);transition:transform .65s var(--ease)}
 }
+/* الرفعة بتحصل مع الماوس، وعلى الموتايل بتبان لحظة اللمس */
+.btn:hover{transform:translateY(-1px)}
 
 /* ---------- كروت الغرف ---------- */
 .room-card{transition:transform var(--m-fast) var(--ease),box-shadow var(--m-fast) var(--ease),border-color var(--m-fast) var(--ease)}
-@media (hover:hover){
-  .room-card:hover{transform:translateY(-3px);box-shadow:0 20px 38px -24px rgba(255,45,155,.85)}
-  .price-card:hover{transform:translateY(-2px)}
-}
+.room-card:hover{transform:translateY(-3px);box-shadow:0 20px 38px -24px rgba(255,45,155,.85);border-color:rgba(255,45,155,.45)}
+.price-card:hover{transform:translateY(-2px)}
 .price-card{transition:transform var(--m-fast) var(--ease)}
 
 /* تغيّر حالة الغرفة (متاح/مشغول) */
