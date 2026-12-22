@@ -327,7 +327,7 @@
   }
 
   function depClass(b) {
-    if (!b.deposit) return 'wait';
+    if (!b.deposit) return 'neutral';
     if (b.status === 'confirmed') return 'ok';
     if (b.status === 'expired') return 'bad';
     if (b.depositState === 'sent') return 'wait';

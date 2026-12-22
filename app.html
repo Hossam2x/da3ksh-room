@@ -308,7 +308,6 @@
       document.getElementById('doneMeta').textContent = currentRoom.name + ' · ' + PH.fmt.dayLabel(b.date) + ' · ' + PH.fmt.fmtHour(b.time) + ' · ' + b.duration + ' ساعة · ' + money(b.total);
       showDeposit(b, currentRoom.name);
       renderRooms(); renderBookings(); refreshBadge();
-      PHUI.toast('الحجز اتسجل مؤقتًا · كود ' + b.code);
     } catch (e) { err.textContent = e.message; }
     this.disabled = false; this.textContent = 'أكّد الحجز';
   });
