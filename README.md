@@ -129,3 +129,13 @@ supabase/schema.sql     ← جداول جاهزة للنسخة الحقيقية
 3. بعد دقيقة أو دقيقتين اللينك بيبقى `https://<username>.github.io/<repo>/`.
 4. ملف `.nojekyll` موجود في الفولدر عشان GitHub ما يشغّلش Jekyll على الملفات.
 5. لو الريبو اسمه `<username>.github.io` اللينك بيبقى `https://<username>.github.io/` على طول.
+
+### نشر بخطوة واحدة (سكربت)
+
+`deploy/publish.sh` بيعمل كل حاجة: إنشاء الريبو، رفع الملفات، وتشغيل Pages. محتاج توكن GitHub عنده صلاحية Contents و Pages و Administration (Read and write):
+
+```
+GH_TOKEN=github_pat_xxx GH_USER=<username> ./deploy/publish.sh da3ksh-room
+```
+
+وبعدها اللينك: `https://<username>.github.io/da3ksh-room/`
