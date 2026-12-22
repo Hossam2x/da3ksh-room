@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طرق الدفع · DA3KSH Room</title>
+<meta name="theme-color" content="#070911">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">
+      <span class="logo">D3</span>
+      <span><b class="neonword" dir="ltr">DA3KSH Room</b><small>بلايستيشن لاونج · الجيزة</small></span>
+    </a>
+    <div class="row" style="gap:8px">
+      <a class="btn btn-sm btn-ghost" href="app.html" id="backLink">رجوع</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap-sm" style="padding-top:20px">
+  <h1 style="font-size:22px">طرق الدفع</h1>
+  <p class="sub muted" style="font-size:13.5px;margin:6px 0 18px">تحوّل على المحل قبل ما تيجي، أو تدفع كاش في المكان. الأرقام دي بتاعت المحل ومتأكدة من الإدارة.</p>
+
+  <div id="adminNote"></div>
+
+  <div class="cash-note">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><path d="M2.5 10.5h19M6 14.5h3"/></svg>
+    <div><b>الحجز نفسه مش محتاج دفع أونلاين.</b> بتأكد الحجز وبعدين تدفع في المحل كاش. الأرقام اللي تحت لو حبيت تحوّل قبل ما تيجي أو تسدد حجز شلة.</div>
+  </div>
+
+  <div class="stack" id="payList">
+    <div class="pay-card"><div class="pc-body"><div class="pc-label">بنجيب طرق الدفع…</div></div></div>
+  </div>
+
+  <div style="height:20px"></div>
+  <a class="btn btn-primary btn-block" href="login.html" id="bookBtn">احجز جهاز</a>
+
+  <footer class="foot">
+    <div class="links">
+      <a href="index.html">الرئيسية</a>
+      <a href="app.html">الغرف والحجز</a>
+      <a href="login.html?role=admin">دخول المحل</a>
+    </div>
+    <div>© 2026 DA3KSH Room · أرقام الدفع بتتعدل من لوحة الإدارة.</div>
+  </footer>
+</main>
+
+<div id="toast"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(async function () {
+  const admin = PH.getAdminSession();
+  const user = PH.getSession();
+  const LOCK = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>';
+
+  if (user && user.role === 'user') {
+    document.getElementById('backLink').href = 'app.html';
+  } else if (admin && admin.role === 'admin') {
+    document.getElementById('adminNote').innerHTML =
+      '<div class="banner" style="margin-bottom:14px">' + LOCK +
+      '<div style="flex:1"><b>إنت داخل كصاحب المحل.</b> تعديل الأرقام من لوحة الإدارة.</div>' +
+      '<a class="btn btn-sm" href="admin.html#payments">تعديل</a></div>';
+    document.getElementById('backLink').href = 'admin.html';
+    document.getElementById('bookBtn').hidden = true;
+  } else {
+    document.getElementById('backLink').href = 'index.html';
+  }
+
+  const COLORS = {
+    vodafone: 'linear-gradient(145deg,#e60000,#a30000)',
+    wallet: 'linear-gradient(145deg,#8b5cf6,#5b21b6)',
+    instapay: 'linear-gradient(145deg,#22d3ee,#0e7490)'
+  };
+  const INITIALS = { vodafone: 'VF', wallet: 'BM', instapay: 'IP' };
+
+  const list = await PH.api.getPayments();
+  document.getElementById('payList').innerHTML = list.map(function (p) {
+    return '<div class="pay-card">' +
+      '<div class="logo-pay" style="background:' + (COLORS[p.kind] || COLORS.wallet) + '">' + (INITIALS[p.kind] || '·') + '</div>' +
+      '<div class="pc-body"><div class="pc-label">' + PHUI.esc(p.label) + '</div>' +
+      '<div class="pc-value">' + PHUI.esc(p.value) + '</div>' +
+      '<div class="pc-holder">باسم: ' + PHUI.esc(p.holder || '·') + '</div></div>' +
+      '<button class="btn btn-sm" data-copy="' + PHUI.esc(p.value) + '">نسخ</button>' +
+      '</div>';
+  }).join('');
+
+  PHUI.qsa('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+        PHUI.toast('اتنسخ');
+      } catch (e) {
+        PHUI.toast('النسخ مش متاح، انسخ الرقم يدوي');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
