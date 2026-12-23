@@ -118,10 +118,7 @@ body.dk-leaving{opacity:0;transform:scale(.995);transition:opacity .13s ease,tra
 .hero{overflow:hidden}
 
 /* ==========================================================
-   موك-أب الحركات التلاتة (للمراجعة بس — مش منشور)
-   1) بلاطات الغرف بتركيز زي شاشة PS5
-   2) لحظة تشغيل أول زيارة في الجلسة
-   3) شيت الحجز بيفتح زي ما اللعبة بتفتح
+   بلاطات الغرف: التركيز زي شاشة PS5
    ========================================================== */
 
 /* ---------- 1) تركيز البلاطة ---------- */
@@ -139,81 +136,9 @@ body.dk-leaving{opacity:0;transform:scale(.995);transition:opacity .13s ease,tra
                0 0 38px -12px rgba(255,45,155,.5);
   }
   #roomList.rail .tile.is-focus .tile-art{border-bottom-color:rgba(255,255,255,.2)}
-  #roomList.rail .tile.is-launching{transform:scale(1.04)}
-}
-
-/* ---------- 2) لحظة التشغيل ---------- */
-.dk-boot{
-  position:fixed;inset:0;z-index:300;background:#04050a;
-  display:grid;place-items:center;overflow:hidden;
-}
-.dk-boot-sweep{
-  display:block;position:absolute;left:50%;top:50%;width:min(72vw,320px);height:1.5px;
-  transform:translate(-50%,-50%) scaleX(0);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 50%,transparent);
-  box-shadow:0 0 16px 2px rgba(124,240,255,.5);
-  animation:dkSweep .5s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes dkSweep{
-  0%{transform:translate(-50%,-50%) scaleX(0);opacity:0}
-  30%{opacity:1}
-  100%{transform:translate(-50%,-50%) scaleX(1);opacity:.7}
-}
-.dk-boot-dot{
-  display:block;width:130px;height:130px;border-radius:50%;opacity:0;
-  background:radial-gradient(circle,#fff 0 12%,rgba(255,255,255,.9) 17%,rgba(255,120,205,.34) 42%,rgba(34,230,255,.13) 60%,transparent 72%);
-  transform:scale(.22);
-  animation:dkDot .85s .1s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes dkDot{
-  0%{opacity:0;transform:scale(.22)}
-  22%{opacity:1;transform:scale(.5)}
-  65%{opacity:.9;transform:scale(1.35)}
-  100%{opacity:0;transform:scale(2.6)}
-}
-.dk-boot.is-out{animation:dkBootOut .3s ease forwards}
-@keyframes dkBootOut{to{opacity:0}}
-
-/* ---------- 3) شيت الحجز بيفتح ---------- */
-.sheet{--dk-ox:50%;--dk-oy:100%}
-.sheet.is-launching .backdrop{animation:dkDim .34s ease both}
-@keyframes dkDim{from{opacity:0}to{opacity:1}}
-.sheet.is-launching .panel{
-  animation:dkLaunch .44s cubic-bezier(.2,.85,.25,1) both;
-  transform-origin:var(--dk-ox) var(--dk-oy);
-}
-@keyframes dkLaunch{
-  0%{transform:translateY(30px) scale(.9);opacity:0}
-  55%{opacity:1}
-  100%{transform:none;opacity:1}
-}
-.sheet.is-launching #formWrap > *{animation:dkRise .36s var(--ease) both}
-@keyframes dkRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.sheet.is-launching #formWrap > *:nth-child(1){animation-delay:.05s}
-.sheet.is-launching #formWrap > *:nth-child(2){animation-delay:.09s}
-.sheet.is-launching #formWrap > *:nth-child(3){animation-delay:.13s}
-.sheet.is-launching #formWrap > *:nth-child(4){animation-delay:.17s}
-.sheet.is-launching #formWrap > *:nth-child(5){animation-delay:.21s}
-.sheet.is-launching #formWrap > *:nth-child(6){animation-delay:.25s}
-.sheet.is-launching #formWrap > *:nth-child(7){animation-delay:.29s}
-.sheet.is-launching #formWrap > *:nth-child(8){animation-delay:.33s}
-.sheet.is-launching #formWrap > *:nth-child(n+9){animation-delay:.36s}
-
-/* خط النور اللي بيرسم إطار الشيت */
-.sheet .trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0}
-.sheet .trace rect{
-  fill:none;stroke:url(#dkTraceGrad);stroke-width:1.6;
-  stroke-dasharray:100;stroke-dashoffset:100;
-}
-.sheet.is-launching .trace{animation:dkTraceShow .72s ease both}
-.sheet.is-launching .trace rect{animation:dkTrace .62s .12s cubic-bezier(.3,.7,.3,1) both}
-@keyframes dkTrace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-@keyframes dkTraceShow{
-  0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}
 }
 
 /* ---------- احترام تقليل الحركة (البلاطات تفضل واضحة) ---------- */
 @media (prefers-reduced-motion: reduce){
   #roomList.rail .tile{transform:none !important;opacity:1 !important}
-  .dk-boot{display:none !important}
 }

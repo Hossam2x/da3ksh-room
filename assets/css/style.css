@@ -477,7 +477,7 @@ body{padding-top:var(--demo-h,0px)}
 }
 
 /* ==========================================================
-   كروت الغرف كبلاطات (PS5-style) — موك-أب للمراجعة
+   كروت الغرف كبلاطات (PS5-style)
    الشكل الأساسي بيشتغل في الجريد على الديسكتوب،
    والشريط الأفقي بيتفعّل على الموبايل بس (تحت 700px).
    ========================================================== */
@@ -519,6 +519,3 @@ body{padding-top:var(--demo-h,0px)}
   #roomList.rail::-webkit-scrollbar{display:none}
   #roomList.rail .tile{flex:0 0 68vw;scroll-snap-align:center;scroll-snap-stop:always}
 }
-
-/* قفل سكرول الصفحة وانت في الشيت */
-body.sheet-open{overflow:hidden}
