@@ -189,10 +189,14 @@
       t.classList.toggle('is-focus', on);
       t.setAttribute('aria-current', on ? 'true' : 'false');
     });
-    if (scroll) {
-      const el = tileOf(id);
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
+    if (scroll) centerTile(id, true);
+  }
+
+  /* توسيط البلاطة في الشريط من غير ما الصفحة نفسها تتحرك */
+  function centerTile(id, smooth) {
+    const el = tileOf(id);
+    if (!el || !el.scrollIntoView) return;
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', inline: 'center', block: 'nearest' });
   }
 
   /* التركيز = البلاطة الأقرب لنص الشريط (بيشتغل في الاتجاهين) */
@@ -286,6 +290,7 @@
     if (!keep) {
       const firstFree = rooms.find(function (r) { return r.status === 'free'; }) || rooms[0];
       setFocus(firstFree.id, false);
+      centerTile(firstFree.id, false);
     } else {
       setFocus(focusId, false);
     }
