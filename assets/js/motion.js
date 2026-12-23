@@ -12,19 +12,47 @@
       if (reduced()) return;                 // مفيش أي حركة لو المستخدم طالب تقليلها
       this.enabled = true;
       document.documentElement.classList.add('js-anim');
-      this.hero();
+      var booting = this.boot();
+      this.hero(booting);
       this.reveals();
       this.links();
     },
 
-    hero: function () {
+    /* لحظة تشغيل: أول زيارة في الجلسة بس، وبتتقفل خالص مع تقليل الحركة */
+    boot: function () {
+      if (document.body.getAttribute('data-page') !== 'landing') return false;
+      if (!document.querySelector('.hero')) return false;
+      var KEY = 'dk.booted.v1';
+      try { if (sessionStorage.getItem(KEY)) return false; sessionStorage.setItem(KEY, '1'); }
+      catch (e) { /* التخزين مقفول: منعملهاش عشان ما تتكررش مع كل صفحة */ return false; }
+
+      var el = document.createElement('div');
+      el.className = 'dk-boot';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<i class="dk-boot-sweep"></i><i class="dk-boot-dot"></i>';
+      document.documentElement.classList.add('dk-booting');
+      document.documentElement.appendChild(el);
+
+      setTimeout(function () { el.classList.add('is-out'); }, 700);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        document.documentElement.classList.remove('dk-booting');
+        document.body.classList.add('dk-booted');
+      }, 1000);
+      return true;
+    },
+
+    hero: function (afterBoot) {
       var list = document.querySelectorAll('.hero-in');
       if (!list.length) return;
-      requestAnimationFrame(function () {
+      var show = function () {
         requestAnimationFrame(function () {
-          Array.prototype.forEach.call(list, function (el) { el.classList.add('in'); });
+          requestAnimationFrame(function () {
+            Array.prototype.forEach.call(list, function (el) { el.classList.add('in'); });
+          });
         });
-      });
+      };
+      if (afterBoot) setTimeout(show, 620); else show();
     },
 
     reveals: function () {

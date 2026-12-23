@@ -6,8 +6,8 @@
 <title>الغرف والحجز · DA3KSH Room</title>
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css?v=10">
-<link rel="stylesheet" href="assets/css/motion.css?v=10">
+<link rel="stylesheet" href="assets/css/style.css?v=11">
+<link rel="stylesheet" href="assets/css/motion.css?v=11">
 </head>
 <body class="app-body">
 <div class="demo-bar" role="note" aria-label="نسخة تجريبية">
@@ -43,9 +43,9 @@
   <section class="tabpane active" id="pane-rooms">
     <div class="row-between" style="margin-bottom:10px">
       <div class="dim" id="roomsCount">·</div>
-      <div class="dim">بيتحدّث أوتوماتيك</div>
+      <div class="dim">اسحب · بيتحدّث أوتوماتيك</div>
     </div>
-    <div class="stack" id="roomList"></div>
+    <div class="stack rail" id="roomList"></div>
   </section>
 
   <section class="tabpane" id="pane-bookings">
@@ -74,6 +74,16 @@
 <div class="sheet" id="sheet">
   <div class="backdrop" data-close></div>
   <div class="panel">
+    <svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dkTraceGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff2d9b"/>
+          <stop offset=".55" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#22e6ff"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="100" height="100" rx="4" pathLength="100" vector-effect="non-scaling-stroke"/>
+    </svg>
     <div class="grab"></div>
     <button class="close-x" data-close>✕</button>
 
@@ -130,10 +140,10 @@
 
 <div id="toast"></div>
 
-<script src="assets/js/config.js?v=10"></script>
-<script src="assets/js/api.js?v=10"></script>
-<script src="assets/js/ui.js?v=10"></script>
-<script src="assets/js/motion.js?v=10"></script>
+<script src="assets/js/config.js?v=11"></script>
+<script src="assets/js/api.js?v=11"></script>
+<script src="assets/js/ui.js?v=11"></script>
+<script src="assets/js/motion.js?v=11"></script>
 <script>
 (function () {
   const s = PHUI.requireUser();
@@ -166,7 +176,64 @@
   /* ---------- rooms ---------- */
   let roomsFirstRender = true;
   const lastStatus = {};
+  let focusId = null;
+  const rail = document.getElementById('roomList');
+
+  function tileOf(id) { return rail.querySelector('.tile[data-rid="' + id + '"]'); }
+
+  function setFocus(id, scroll) {
+    if (!id) return;
+    focusId = id;
+    PHUI.qsa('#roomList .tile').forEach(function (t) {
+      const on = t.getAttribute('data-rid') === id;
+      t.classList.toggle('is-focus', on);
+      t.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+    if (scroll) {
+      const el = tileOf(id);
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
+  /* التركيز = البلاطة الأقرب لنص الشريط (بيشتغل في الاتجاهين) */
+  let railTick = false;
+  rail.addEventListener('scroll', function () {
+    if (railTick) return;
+    railTick = true;
+    requestAnimationFrame(function () {
+      railTick = false;
+      const rr = rail.getBoundingClientRect();
+      const mid = rr.left + rr.width / 2;
+      let best = null, bestD = Infinity;
+      PHUI.qsa('#roomList .tile').forEach(function (t) {
+        const r = t.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < bestD) { bestD = d; best = t; }
+      });
+      const id = best && best.getAttribute('data-rid');
+      if (id && id !== focusId) setFocus(id, false);
+    });
+  }, { passive: true });
+
+  /* دوسة على بلاطة مش مركّزة = تركيز، ودوسة على المركّزة = حجز */
+  rail.addEventListener('click', function (ev) {
+    const tile = ev.target.closest ? ev.target.closest('.tile') : null;
+    if (!tile) return;
+    const id = tile.getAttribute('data-rid');
+    if (ev.target.closest('[data-book]')) { openSheet(id, tile); return; }
+    if (id !== focusId) { setFocus(id, true); return; }
+    openSheet(id, tile);
+  });
+  rail.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const tile = ev.target.closest ? ev.target.closest('.tile') : null;
+    if (!tile) return;
+    ev.preventDefault();
+    openSheet(tile.getAttribute('data-rid'), tile);
+  });
+
   async function renderRooms() {
+    const keepScroll = rail.scrollLeft;
     try {
       rooms = await PH.api.getRooms();
     } catch (e) {
@@ -174,22 +241,33 @@
     }
     if (!rooms.length) {
       document.getElementById('roomsCount').textContent = 'مفيش غرف متاحة دلوقتي · كلم المحل';
-      document.getElementById('roomList').innerHTML = '<div class="empty">الغرف بتتحمّل. لو فضلت فاضية، اعمل refresh أو كلم المحل على واتساب.</div>';
+      rail.innerHTML = '<div class="empty">الغرف بتتحمّل. لو فضلت فاضية، اعمل refresh أو كلم المحل على واتساب.</div>';
       return;
     }
     const free = rooms.filter(function (r) { return r.status === 'free'; }).length;
     document.getElementById('roomsCount').textContent = free + ' من ' + rooms.length + ' غرف متاحة دلوقتي';
-    document.getElementById('roomList').innerHTML = rooms.map(function (r) {
-      return '<div class="room-card ' + r.status + '" data-rid="' + r.id + '">' +
-        '<div class="top"><div><div class="nm">' + PHUI.esc(r.name) + '</div>' +
-        '<div class="meta">' + PHUI.esc(r.type) + (r.screen ? ' · ' + PHUI.esc(r.screen) : '') + ' · لحد ' + r.seats + ' أفراد</div></div>' +
-        PHUI.pill(r.status) + '</div>' +
-        (r.note ? '<div class="dim">' + PHUI.esc(r.note) + '</div>' : '') +
-        '<div class="btm"><div class="pr">' + r.price + ' <small>ج.م / ساعة</small>' + (window.DK && DK.config.placeholder.prices ? '<span class="ph-tag">مبدئي</span>' : '') + '</div>' +
-        '<button class="btn btn-sm btn-primary" data-book="' + r.id + '">' + (r.status === 'free' ? 'احجز' : 'احجز ميعاد تاني') + '</button></div>' +
-        '</div>';
+    rail.innerHTML = rooms.map(function (r, i) {
+      return '<article class="room-card tile ' + r.status + '" data-rid="' + r.id + '" tabindex="0">' +
+        '<div class="tile-art">' +
+          '<span class="ty" dir="ltr">' + PHUI.esc(r.type) + '</span>' +
+          '<span class="num">' + (i + 1) + '</span>' +
+          '<span class="ty2">' + r.seats + ' أفراد</span>' +
+        '</div>' +
+        '<div class="tile-body">' +
+          '<div class="top"><div><div class="nm">' + PHUI.esc(r.name) + '</div>' +
+          '<div class="meta">' + (r.screen ? PHUI.esc(r.screen) + ' · ' : '') + 'لحد ' + r.seats + ' أفراد</div></div>' +
+          PHUI.pill(r.status) + '</div>' +
+          (r.note ? '<div class="dim">' + PHUI.esc(r.note) + '</div>' : '') +
+          '<div class="btm"><div class="pr">' + r.price + ' <small>ج.م / ساعة</small>' + (window.DK && DK.config.placeholder.prices ? '<span class="ph-tag">مبدئي</span>' : '') + '</div>' +
+          '<button class="btn btn-sm btn-primary" data-book="' + r.id + '">' + (r.status === 'free' ? 'احجز' : 'احجز ميعاد تاني') + '</button></div>' +
+        '</div>' +
+        '</article>';
     }).join('');
-    PHUI.qsa('#roomList .room-card').forEach(function (card, i) {
+
+    /* الشريط بيرجع لمكانه بدل ما ينط لأوله كل 8 ثواني */
+    rail.scrollLeft = keepScroll;
+
+    PHUI.qsa('#roomList .tile').forEach(function (card, i) {
       const id = card.getAttribute('data-rid');
       const status = card.classList.contains('free') ? 'free' : 'busy';
       if (!roomsFirstRender && lastStatus[id] && lastStatus[id] !== status) {
@@ -204,13 +282,17 @@
     });
     roomsFirstRender = false;
 
-    PHUI.qsa('[data-book]').forEach(function (b) {
-      b.addEventListener('click', function () { openSheet(b.dataset.book); });
-    });
+    const keep = rooms.some(function (r) { return r.id === focusId; });
+    if (!keep) {
+      const firstFree = rooms.find(function (r) { return r.status === 'free'; }) || rooms[0];
+      setFocus(firstFree.id, false);
+    } else {
+      setFocus(focusId, false);
+    }
   }
 
   /* ---------- booking sheet ---------- */
-  function openSheet(roomId) {
+  function openSheet(roomId, origin) {
     currentRoom = rooms.find(function (r) { return r.id === roomId; });
     if (!currentRoom) return;
     selDate = PH.api.todayISO(); selTime = null; selDur = 2;
@@ -223,9 +305,28 @@
     document.getElementById('customDate').style.display = 'none';
     document.getElementById('customDate').min = PH.api.todayISO();
     renderDates(); renderTimes(); renderDurs(); updateTotal();
-    document.getElementById('sheet').classList.add('open');
+
+    const sheet = document.getElementById('sheet');
+    sheet.classList.remove('is-launching');
+    sheet.classList.add('open');
+    document.body.classList.add('sheet-open');
+
+    if (window.DKM && DKM.enabled && origin) {
+      const panel = sheet.querySelector('.panel');
+      const pr = panel.getBoundingClientRect(), tr = origin.getBoundingClientRect();
+      const ox = Math.min(96, Math.max(4, ((tr.left + tr.width / 2 - pr.left) / pr.width) * 100));
+      sheet.style.setProperty('--dk-ox', ox.toFixed(1) + '%');
+      sheet.style.setProperty('--dk-oy', '100%');
+      sheet.classList.add('is-launching');
+      origin.classList.add('is-launching');
+    }
   }
-  function closeSheet() { document.getElementById('sheet').classList.remove('open'); }
+  function closeSheet() {
+    const sheet = document.getElementById('sheet');
+    sheet.classList.remove('open', 'is-launching');
+    document.body.classList.remove('sheet-open');
+    PHUI.qsa('#roomList .tile.is-launching').forEach(function (t) { t.classList.remove('is-launching'); });
+  }
   PHUI.qsa('[data-close]').forEach(function (b) { b.addEventListener('click', closeSheet); });
 
   function renderDates() {

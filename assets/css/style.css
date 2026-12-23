@@ -475,3 +475,50 @@ body{padding-top:var(--demo-h,0px)}
 @media(min-width:1200px){
   body.app-body #roomList{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ==========================================================
+   كروت الغرف كبلاطات (PS5-style) — موك-أب للمراجعة
+   الشكل الأساسي بيشتغل في الجريد على الديسكتوب،
+   والشريط الأفقي بيتفعّل على الموبايل بس (تحت 700px).
+   ========================================================== */
+.tile{position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column}
+.tile .tile-art{
+  position:relative;height:92px;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(120% 130% at 18% 0%, rgba(255,45,155,.34), transparent 62%),
+    radial-gradient(120% 130% at 82% 110%, rgba(34,230,255,.26), transparent 64%),
+    linear-gradient(160deg,#161d31,#0a0f1e);
+  border-bottom:1px solid var(--line);
+}
+.tile.free .tile-art{background:
+    radial-gradient(120% 130% at 18% 0%, rgba(34,230,255,.26), transparent 62%),
+    radial-gradient(120% 130% at 82% 110%, rgba(52,211,153,.22), transparent 64%),
+    linear-gradient(160deg,#132030,#0a101c)}
+.tile.busy .tile-art{filter:saturate(.55) brightness(.78)}
+.tile .tile-art .num{
+  font-size:46px;font-weight:700;line-height:1;color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,255,255,.34);
+}
+.tile .tile-art .ty{
+  position:absolute;top:9px;inset-inline-start:12px;font-size:10px;font-weight:700;
+  letter-spacing:2px;color:rgba(255,255,255,.5);direction:ltr;
+}
+.tile .tile-art .ty2{
+  position:absolute;bottom:8px;inset-inline-end:12px;font-size:10.5px;color:rgba(255,255,255,.45);
+}
+.tile-body{display:flex;flex-direction:column;gap:9px;padding:12px 14px 14px;flex:1 1 auto}
+.tile .btm{margin-top:auto}
+
+@media(max-width:699px){
+  #roomList.rail{
+    display:flex;flex-direction:row;gap:12px;align-items:stretch;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x mandatory;scroll-padding-inline:16vw;
+    margin:0 -16px;padding:8px 16vw 18px;scrollbar-width:none;
+  }
+  #roomList.rail::-webkit-scrollbar{display:none}
+  #roomList.rail .tile{flex:0 0 68vw;scroll-snap-align:center;scroll-snap-stop:always}
+}
+
+/* قفل سكرول الصفحة وانت في الشيت */
+body.sheet-open{overflow:hidden}
