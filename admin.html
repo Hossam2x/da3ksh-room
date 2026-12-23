@@ -6,8 +6,8 @@
 <title>لوحة المحل · DA3KSH Room</title>
 <meta name="theme-color" content="#070911">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff2d9b%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27sans-serif%27 font-size=%2727%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ED3%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css?v=11">
-<link rel="stylesheet" href="assets/css/motion.css?v=11">
+<link rel="stylesheet" href="assets/css/style.css?v=12">
+<link rel="stylesheet" href="assets/css/motion.css?v=12">
 </head>
 <body data-page="admin">
 <div class="demo-bar" role="note" aria-label="نسخة تجريبية">
@@ -52,7 +52,7 @@
 
   <div class="row-between" style="margin-bottom:14px">
     <div>
-      <h1 style="font-size:21px">حجوزات النهارده</h1>
+      <h1 style="font-size:21px">لوحة المحل</h1>
       <p class="dim" id="todayLabel">·</p>
     </div>
     <span class="pill free"><i class="pd"></i> المحل مفتوح</span>
@@ -60,7 +60,15 @@
 
   <div class="kpis" id="kpis"></div>
 
-  <section class="admin-sec">
+  <nav class="tabs admin-tabs" id="adminTabs" role="tablist" aria-label="أقسام اللوحة">
+    <button class="active" data-tab="bookings" role="tab" aria-selected="true">حجوزات<span class="tab-n" id="tabPending" hidden>0</span></button>
+    <button data-tab="rooms" role="tab" aria-selected="false">الغرف</button>
+    <button data-tab="payments" role="tab" aria-selected="false">الدفع</button>
+    <button data-tab="deposit" role="tab" aria-selected="false">العربون</button>
+    <button data-tab="offers" role="tab" aria-selected="false">عروض</button>
+  </nav>
+
+  <section class="admin-sec tabpane active" id="pane-bookings" role="tabpanel">
     <h2>الحجوزات <span class="cnt" id="bkCount"></span></h2>
     <div class="tabs" id="bkFilters" style="margin-bottom:12px">
       <button class="active" data-filter="all">الكل</button>
@@ -71,25 +79,25 @@
     <div id="adminBookings"></div>
   </section>
 
-  <section class="admin-sec" id="depositSec">
+  <section class="admin-sec tabpane" id="pane-deposit" role="tabpanel">
     <h2>العربون <span class="cnt">مبلغ ثابت أو نسبة</span></h2>
     <div id="depEdits"></div>
     <p class="dim" style="margin-top:8px">الحجز بيفضل «قيد المراجعة» لحد ما اللاعب يبعت صورة التحويل على واتساب المحل وإنت توافق عليه. لو العربون ما وصلش في المدة اللي تحددها، الحجز بيتمسح لوحده والغرفة بتتحرر.</p>
   </section>
 
-  <section class="admin-sec" id="roomsSec">
+  <section class="admin-sec tabpane" id="pane-rooms" role="tabpanel">
     <h2>الغرف <span class="cnt">عدّل · أضف · احذف</span></h2>
     <div id="roomEdits"></div>
     <p class="dim" style="margin-top:8px">أي تعديل هنا بيظهر فوراً للاعبين في «الغرف والأسعار» وفي الحجز. السعر الجديد بيسري على الحجوزات الجديدة، والحجز المتأكد بيفضل بسعره اللي اتفق عليه.</p>
   </section>
 
-  <section class="admin-sec" id="payments">
+  <section class="admin-sec tabpane" id="pane-payments" role="tabpanel">
     <h2>طرق الدفع <span class="cnt">غيّر · أضف · احذف</span></h2>
     <div id="payEdits"></div>
     <p class="dim" style="margin-top:8px">أي تعديل هنا بيظهر فوراً للعميل في صفحة «طرق الدفع»، والعميل بيشوفها قراءة فقط.</p>
   </section>
 
-  <section class="admin-sec">
+  <section class="admin-sec tabpane" id="pane-offers" role="tabpanel">
     <h2>إرسال عرض للمستخدمين</h2>
     <div class="contact-box">
       <div class="field">
@@ -117,10 +125,10 @@
 
 <div id="toast"></div>
 
-<script src="assets/js/config.js?v=11"></script>
-<script src="assets/js/api.js?v=11"></script>
-<script src="assets/js/ui.js?v=11"></script>
-<script src="assets/js/motion.js?v=11"></script>
+<script src="assets/js/config.js?v=12"></script>
+<script src="assets/js/api.js?v=12"></script>
+<script src="assets/js/ui.js?v=12"></script>
+<script src="assets/js/motion.js?v=12"></script>
 <script>
 (function () {
   const money = PH.fmt.money;
@@ -147,6 +155,50 @@
     if (confirm('هتتمسح كل الحجوزات والعروض التجريبية. تكمل؟')) { PH.api.reset(); location.reload(); }
   });
 
+  /* ---------- تابات اللوحة ---------- */
+  const TABS = ['bookings', 'rooms', 'payments', 'deposit', 'offers'];
+  const renderedTab = {};
+  let activeTab = 'bookings';
+
+  function ensureTab(name) {
+    if (renderedTab[name]) return;
+    renderedTab[name] = true;
+    if (name === 'bookings') renderBookings();
+    else if (name === 'rooms') renderRoomEdits();
+    else if (name === 'payments') renderPayments();
+    else if (name === 'deposit') renderDeposit();
+  }
+  /* بيانات تاب اتغيرت من تاب تاني: نعلّمه إنه محتاج رندر لما يتفتح */
+  function invalidateTab(name) { renderedTab[name] = false; }
+
+  function setTab(name, opts) {
+    if (TABS.indexOf(name) < 0) name = 'bookings';
+    activeTab = name;
+    PHUI.qsa('#adminTabs button').forEach(function (b) {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    TABS.forEach(function (t) {
+      const pane = document.getElementById('pane-' + t);
+      if (pane) pane.classList.toggle('active', t === name);
+    });
+    /* شريط الأرقام في تاب الحجوزات بس */
+    document.getElementById('dash').classList.toggle('kpis-off', name !== 'bookings');
+    if (!(opts && opts.silent)) {
+      if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+      if (!(opts && opts.noScroll)) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    ensureTab(name);
+  }
+
+  PHUI.qsa('#adminTabs button').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.tab); });
+  });
+  window.addEventListener('hashchange', function () {
+    setTab((location.hash || '').replace('#', ''), { silent: true });
+  });
+
   PHUI.qsa('#bkFilters button').forEach(function (b) {
     b.addEventListener('click', function () {
       filter = b.dataset.filter;
@@ -166,6 +218,12 @@
   async function renderKpis() {
     const st = await PH.api.getStats();
     document.getElementById('userCount').textContent = st.users;
+    const badge = document.getElementById('tabPending');
+    if (badge) {
+      badge.hidden = !st.pending;
+      badge.textContent = st.pending;
+      badge.title = st.pending + ' حجز مستني موافقة';
+    }
     document.getElementById('todayLabel').textContent = PH.fmt.fmtDate(PH.api.todayISO()) + ' · ' + PH.fmt.fmtHour(new Date().getHours());
     document.getElementById('kpis').innerHTML =
       kpiCell('today', st.todayCount, '', '') + '<span>حجوزات النهارده</span></div>' +
@@ -292,6 +350,7 @@
         try {
           await PH.api.savePayment(btn.dataset.save, patch);
           PHUI.toast('اتحفظ، وبيظهر عند العملاء دلوقتي');
+          invalidateTab('deposit');
           renderPayments();
         } catch (e) { PHUI.toast(e.message); btn.disabled = false; btn.textContent = 'حفظ التعديل'; }
       });
@@ -306,6 +365,7 @@
         try {
           await PH.api.removePayment(btn.dataset.del);
           PHUI.toast('اتحذفت');
+          invalidateTab('deposit');
           renderPayments();
         } catch (e) { PHUI.toast(e.message); btn.disabled = false; }
       });
@@ -322,6 +382,7 @@
           holder: document.getElementById('newHolder').value
         });
         PHUI.toast('الطريقة اتضافت وظهرت للعملاء');
+        invalidateTab('deposit');
         renderPayments();
       } catch (e) {
         PHUI.toast(e.message);
@@ -531,12 +592,12 @@
     document.getElementById('dash').hidden = !isAdmin;
     document.getElementById('logoutBtn').hidden = !isAdmin;
     if (!isAdmin) return;
-    renderKpis(); renderBookings(); renderDeposit(); renderRoomEdits(); renderPayments();
-    if (location.hash === '#payments') {
-      const el = document.getElementById('payments');
-      if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth' }); }, 400);
-    }
-    setInterval(function () { renderKpis(); renderBookings(); }, 8000);
+    renderKpis();
+    setTab((location.hash || '').replace('#', '') || 'bookings', { silent: true, noScroll: true });
+    setInterval(function () {
+      renderKpis();
+      if (activeTab === 'bookings') renderBookings();
+    }, 8000);
   }
   boot();
 })();

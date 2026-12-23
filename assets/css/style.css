@@ -519,3 +519,23 @@ body{padding-top:var(--demo-h,0px)}
   #roomList.rail::-webkit-scrollbar{display:none}
   #roomList.rail .tile{flex:0 0 68vw;scroll-snap-align:center;scroll-snap-stop:always}
 }
+
+/* ==========================================================
+   تابات لوحة المحل — كل قسم في تاب لوحده
+   ========================================================== */
+.admin-tabs{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;
+  margin:0 0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tabs button{flex:0 0 auto;white-space:nowrap;padding:9px 13px}
+.tab-n{
+  display:inline-block;min-width:18px;margin-inline-start:6px;padding:0 5px;
+  border-radius:9px;background:rgba(251,191,36,.2);color:#fbbf24;
+  font-size:11px;font-weight:700;line-height:17px;text-align:center;
+}
+
+/* الأرقام (KPIs) بتظهر في تاب الحجوزات بس، عشان باقي التابات تاخد مساحتها */
+#dash.kpis-off .kpis{display:none}
+
+@media(max-width:430px){.admin-tabs button{padding:9px 11px;font-size:12.5px}}
