@@ -1,5 +1,5 @@
 /* ==========================================================
-   بلاي زون — ستايل الموقع (موبايل أولاً / RTL)
+   لاونج بلايستشن — ستايل الموقع (موبايل أولاً / RTL)
    ========================================================== */
 @font-face{font-family:'Kufi';src:url('../fonts/NotoKufiArabic-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:'Kufi';src:url('../fonts/NotoKufiArabic-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
@@ -385,7 +385,7 @@ footer.foot a{color:var(--muted)}
   background:#1b2340;border:1px solid var(--line2);color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 14px 30px -12px rgba(0,0,0,.9);max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ---------- بلاي زون neon brand bits ---------- */
+/* ---------- لاونج بلايستشن neon brand bits ---------- */
 .neonword{
   background:linear-gradient(92deg,#ff2d9b,#ffb020 28%,#c6ff3d 55%,#22e6ff 88%);
   -webkit-background-clip:text;background-clip:text;color:transparent;

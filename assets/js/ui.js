@@ -44,11 +44,11 @@
     /* بيكتب اسم البراند والمدينة وعنوان التاب من config.js في كل مكان معلّم data-brand */
     brand() {
       const c = this.cfg();
-      const name = c.name || 'بلاي زون';
-      const sub = [c.tagline, c.city].filter(Boolean).join(' · ');
+      const name = c.brand || 'لاونج بلايستشن';
+      const sub = [c.venue, c.city].filter(Boolean).join(' · ');
       this.qsa('[data-brand]').forEach(function (el) { el.textContent = name; });
       this.qsa('[data-brand-sub]').forEach(function (el) { el.textContent = sub; });
-      this.qsa('[data-brand-mark]').forEach(function (el) { el.textContent = c.mark || 'PZ'; });
+      this.qsa('[data-brand-mark]').forEach(function (el) { el.textContent = c.mark || 'LP'; });
       const page = (document.body && document.body.getAttribute('data-page')) || '';
       const t = (c.titles || {})[page];
       if (t) document.title = page === 'landing' ? name + ' · ' + t : t + ' · ' + name;
@@ -65,7 +65,7 @@
     waLink(text) {
       const c = this.cfg();
       return 'https://wa.me/' + (c.whatsapp || '201000000000') + '?text=' +
-        encodeURIComponent(text || ('أهلاً، عايز أحجز غرفة في ' + (c.name || 'بلاي زون')));
+        encodeURIComponent(text || ('أهلاً، عايز أحجز غرفة في ' + (c.brand || 'لاونج بلايستشن')));
     },
     telLink() { return 'tel:' + (this.cfg().phone || '+201000000000'); }
   };

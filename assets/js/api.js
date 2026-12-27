@@ -1,5 +1,5 @@
 /* ==========================================================
-   بلاي زون · طبقة البيانات (Mock Data Layer)
+   لاونج بلايستشن · طبقة البيانات (Mock Data Layer)
    ----------------------------------------------------------
    كل الدوال هنا async وبترجع Promise، وكلها بتتكلم مع
    localStorage بدل سيرفر. لما تحب توصّلها بداتابيز حقيقية
@@ -10,9 +10,9 @@
 (function (global) {
   'use strict';
 
-  const DB_KEY = 'playzone.db.v1';
-  const SESSION_KEY = 'playzone.session.v1';   // جلسة اللاعب
-  const ADMIN_KEY = 'playzone.admin.v1';       // جلسة المحل (منفصلة عشان الأدمن ما يعملش خروج للاعب)
+  const DB_KEY = 'lp.db.v1';
+  const SESSION_KEY = 'lp.session.v1';   // جلسة اللاعب
+  const ADMIN_KEY = 'lp.admin.v1';       // جلسة المحل (منفصلة عشان الأدمن ما يعملش خروج للاعب)
   const ADMIN_PASSWORD = 'admin1234';   // كلمة سر الأدمن للتجربة
   const DEMO_CODE = '1234';             // كود الدخول للتجربة (مفيش SMS)
   const LAST_SLOT_END = 15;             // آخر ميعاد: 3 الفجر
@@ -92,18 +92,18 @@
         { id: 'room-proj', name: 'غرفة البروجيكتور', type: 'PS5', seats: 8, price: 90, status: 'free', screen: 'بروجيكتور + كنب كبير', note: 'أكبر غرفة، للشلل لحد 8 أفراد' }
       ],
       bookings: [
-        { id: 'bk-seed1', code: 'PZ-1042', phone: '01098765432', name: 'محمود سيد', roomId: 'room-2', date: t, time: 19, duration: 2, total: 120, status: 'confirmed', createdAt: now },
-        { id: 'bk-seed2', code: 'PZ-1043', phone: '01122334455', name: 'كريم مصطفى', roomId: 'room-1', date: t, time: 22, duration: 1, total: 60, status: 'pending', createdAt: now },
-        { id: 'bk-seed3', code: 'PZ-1044', phone: '01233445566', name: 'أحمد جمال', roomId: 'room-proj', date: addDays(t, 1), time: 20, duration: 3, total: 270, status: 'confirmed', createdAt: now }
+        { id: 'bk-seed1', code: 'BK-1042', phone: '01098765432', name: 'محمود سيد', roomId: 'room-2', date: t, time: 19, duration: 2, total: 120, status: 'confirmed', createdAt: now },
+        { id: 'bk-seed2', code: 'BK-1043', phone: '01122334455', name: 'كريم مصطفى', roomId: 'room-1', date: t, time: 22, duration: 1, total: 60, status: 'pending', createdAt: now },
+        { id: 'bk-seed3', code: 'BK-1044', phone: '01233445566', name: 'أحمد جمال', roomId: 'room-proj', date: addDays(t, 1), time: 20, duration: 3, total: 270, status: 'confirmed', createdAt: now }
       ],
       offers: [
         { id: 'of-1', tag: 'عرض الشلة', title: '3 ساعات على غرفة البروجيكتور', body: 'لحد 8 أفراد على الكنب الكبير، ومعاها 4 مشروبات. العرض ساري من 12 الضهر لحد 6 المغرب.', createdAt: now },
         { id: 'of-2', tag: 'الويك إند', title: 'ساعتين بسعر ساعة ونص', body: 'على الغرف المرقّمة يوم الخميس والجمعة، للشلل من 4 أفراد وطالع.', createdAt: now }
       ],
       payments: [
-        { id: 'vodafone', kind: 'vodafone', label: 'فودافون كاش', value: '0100 000 0000', holder: 'بلاي زون · تجريبي' },
-        { id: 'wallet-bmisr', kind: 'wallet', label: 'محفظة بنك مصر', value: '0111 000 0000', holder: 'بلاي زون · تجريبي' },
-        { id: 'instapay', kind: 'instapay', label: 'إنستاباي', value: 'demo@notreal', holder: 'بلاي زون · تجريبي' }
+        { id: 'vodafone', kind: 'vodafone', label: 'فودافون كاش', value: '0100 000 0000', holder: 'اسم صالتك · تجريبي' },
+        { id: 'wallet-bmisr', kind: 'wallet', label: 'محفظة بنك مصر', value: '0111 000 0000', holder: 'اسم صالتك · تجريبي' },
+        { id: 'instapay', kind: 'instapay', label: 'إنستاباي', value: 'demo@notreal', holder: 'اسم صالتك · تجريبي' }
       ],
       users: [
         { phone: '01098765432', name: 'محمود سيد', joinedAt: now },
@@ -137,7 +137,7 @@
       const FAKE = { '0111 234 5678': '0111 000 0000' };
       let migrated = false;
       (d.payments || []).forEach(function (p) {
-        if (FAKE[p.value]) { p.value = FAKE[p.value]; p.holder = (p.holder || 'بلاي زون') + ' · تجريبي'; migrated = true; }
+        if (FAKE[p.value]) { p.value = FAKE[p.value]; p.holder = (p.holder || 'اسم صالتك') + ' · تجريبي'; migrated = true; }
       });
       if (migrated) write(d);
       expireStale(d);
@@ -303,7 +303,7 @@
       const holdMinutes = Math.min(Math.max(Number(settings.holdMinutes) || 30, 5), 240);
       const holdExpiresAt = new Date(Date.now() + holdMinutes * 60000).toISOString();
       const booking = {
-        id: uid('bk'), code: 'PZ-' + Math.floor(1000 + Math.random() * 9000),
+        id: uid('bk'), code: 'BK-' + Math.floor(1000 + Math.random() * 9000),
         phone: s.phone, name: s.name, roomId: info.roomId, roomName: room.name, pricePerHour: room.price,
         date, time, duration, total,
         deposit, depositState: 'unpaid', holdExpiresAt,
