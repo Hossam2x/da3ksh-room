@@ -41,6 +41,18 @@
       return s;
     },
     cfg() { return (global.DK && global.DK.config) || {}; },
+    /* بيكتب اسم البراند والمدينة وعنوان التاب من config.js في كل مكان معلّم data-brand */
+    brand() {
+      const c = this.cfg();
+      const name = c.name || 'بلاي زون';
+      const sub = [c.tagline, c.city].filter(Boolean).join(' · ');
+      this.qsa('[data-brand]').forEach(function (el) { el.textContent = name; });
+      this.qsa('[data-brand-sub]').forEach(function (el) { el.textContent = sub; });
+      this.qsa('[data-brand-mark]').forEach(function (el) { el.textContent = c.mark || 'PZ'; });
+      const page = (document.body && document.body.getAttribute('data-page')) || '';
+      const t = (c.titles || {})[page];
+      if (t) document.title = page === 'landing' ? name + ' · ' + t : t + ' · ' + name;
+    },
     /* بنقيس ارتفاع شريط النسخة التجريبية عشان الهيدر ما يتغطاش */
     demoBar() {
       const bar = document.querySelector('.demo-bar');
@@ -52,14 +64,14 @@
     },
     waLink(text) {
       const c = this.cfg();
-      return 'https://wa.me/' + (c.whatsapp || '201001234567') + '?text=' +
-        encodeURIComponent(text || ('أهلاً، عايز أحجز غرفة في ' + (c.name || 'DA3KSH Room')));
+      return 'https://wa.me/' + (c.whatsapp || '201000000000') + '?text=' +
+        encodeURIComponent(text || ('أهلاً، عايز أحجز غرفة في ' + (c.name || 'بلاي زون')));
     },
-    telLink() { return 'tel:' + (this.cfg().phone || '+201001234567'); }
+    telLink() { return 'tel:' + (this.cfg().phone || '+201000000000'); }
   };
   global.PHUI = PHUI;
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { PHUI.demoBar(); });
-    else PHUI.demoBar();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { PHUI.brand(); PHUI.demoBar(); });
+    else { PHUI.brand(); PHUI.demoBar(); }
   }
 })(window);

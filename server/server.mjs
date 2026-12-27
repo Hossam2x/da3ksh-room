@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ==========================================================
-   DA3KSH Room · سيرفر صغير (Node فقط، بدون أي مكتبات خارجية)
+   بلاي زون · سيرفر صغير (Node فقط، بدون أي مكتبات خارجية)
    ----------------------------------------------------------
    وظيفته:
    1) يقدّم ملفات الموقع الثابتة.
@@ -41,7 +41,7 @@ const CFG = {
   host: process.env.HOST || '0.0.0.0',
   phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
   token: process.env.WHATSAPP_TOKEN || '',
-  template: process.env.WHATSAPP_TEMPLATE_NAME || 'da3ksh_code',
+  template: process.env.WHATSAPP_TEMPLATE_NAME || 'playzone_code',
   lang: process.env.WHATSAPP_TEMPLATE_LANG || 'ar',
   apiBase: process.env.WHATSAPP_API_BASE || 'https://graph.facebook.com',
   apiVersion: process.env.WHATSAPP_API_VERSION || 'v21.0',
@@ -185,7 +185,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(CFG.port, CFG.host, () => {
-  console.log('DA3KSH Room شغال على http://localhost:' + CFG.port);
+  console.log('بلاي زون شغال على http://localhost:' + CFG.port);
   console.log(WHATSAPP_ON
     ? 'كود الدخول: واتساب (قالب: ' + CFG.template + ' · لغة: ' + CFG.lang + ')'
     : 'كود الدخول: وضع تجريبي (الكود ' + CFG.demoCode + ') · ضيف إعدادات واتساب في server/.env عشان يتبعت على واتساب');

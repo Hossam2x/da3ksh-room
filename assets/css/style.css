@@ -1,5 +1,5 @@
 /* ==========================================================
-   DA3KSH Room — ستايل الموقع (موبايل أولاً / RTL)
+   بلاي زون — ستايل الموقع (موبايل أولاً / RTL)
    ========================================================== */
 @font-face{font-family:'Kufi';src:url('../fonts/NotoKufiArabic-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:'Kufi';src:url('../fonts/NotoKufiArabic-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
@@ -100,6 +100,8 @@ img,svg{max-width:100%}
 .live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.16)}
 .hero h1{font-size:31px;line-height:1.32;margin-bottom:12px}
 .hero h1 span{background:linear-gradient(100deg,#ff2d9b,#ffb020 32%,#c6ff3d 60%,#22e6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* اسم البراند في الهيدر الرئيسي بيفضل أبيض عادي، التدرّج للجملة اللي بعده */
+.hero h1 span[data-brand]{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit}
 .hero p.lead{color:var(--muted);font-size:15.5px;max-width:560px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .hero-cta .btn{flex:1 1 160px}
@@ -383,7 +385,7 @@ footer.foot a{color:var(--muted)}
   background:#1b2340;border:1px solid var(--line2);color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 14px 30px -12px rgba(0,0,0,.9);max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ---------- DA3KSH neon brand bits ---------- */
+/* ---------- بلاي زون neon brand bits ---------- */
 .neonword{
   background:linear-gradient(92deg,#ff2d9b,#ffb020 28%,#c6ff3d 55%,#22e6ff 88%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
